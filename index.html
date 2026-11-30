@@ -1202,29 +1202,58 @@ document.addEventListener('DOMContentLoaded', function(){
    const total=dayRows.reduce((a,r)=>a+r.total,0);
    const totalLabel=document.getElementById("blackDailyChartTotal");
    if(totalLabel)totalLabel.textContent=fmtInt(total)+" matrículas no período";
+   const weekday=new Intl.DateTimeFormat("pt-BR",{weekday:"long"});
+   const chartLabels=dates.map(d=>[weekday.format(new Date(d+"T12:00:00")),d.slice(8,10)+"/"+d.slice(5,7)]);
    const canvas=document.getElementById("blackDailyChart");
    if(!canvas||typeof Chart==="undefined")return;
    if(blackDailyChart)blackDailyChart.destroy();
    blackDailyChart=new Chart(canvas,{
      type:"bar",
      data:{
-       labels:dates.map(d=>d.slice(8,10)+"/"+d.slice(5,7)),
+       labels:chartLabels,
        datasets:[
          {type:"bar",label:"Operação Própria I",data:dayRows.map(r=>r.op1),backgroundColor:"#f2c400",borderRadius:4,maxBarThickness:30},
          {type:"bar",label:"Operação Própria II",data:dayRows.map(r=>r.op2),backgroundColor:"#737b87",borderRadius:4,maxBarThickness:30},
          {type:"line",label:"Total diário",data:dayRows.map(r=>r.total),borderColor:"#20242b",backgroundColor:"#20242b",pointBackgroundColor:"#20242b",pointBorderColor:"#fff",pointBorderWidth:2,pointRadius:4,pointHoverRadius:6,borderWidth:2,tension:.25,fill:false}
        ]
      },
+     plugins:[{
+       id:"blackDailyValueLabels",
+       afterDatasetsDraw(chart){
+         const ctx=chart.ctx;
+         ctx.save();
+         ctx.font="700 10px Segoe UI, Arial, sans-serif";
+         ctx.textAlign="center";
+         ctx.textBaseline="bottom";
+         chart.data.datasets.forEach((dataset,datasetIndex)=>{
+           const meta=chart.getDatasetMeta(datasetIndex);
+           meta.data.forEach((element,index)=>{
+             const value=Number(dataset.data[index]||0);
+             if(value<=0)return;
+             const pos=element.getProps(["x","y"],true);
+             ctx.fillStyle="#20242b";
+             const y=dataset.type==="line"?pos.y-10:pos.y-5;
+             ctx.fillText(fmtInt(value),pos.x,y);
+           });
+         });
+         ctx.restore();
+       }
+     }],
      options:{
        responsive:true,maintainAspectRatio:false,
        interaction:{mode:"index",intersect:false},
        plugins:{
          legend:{position:"bottom",labels:{usePointStyle:true,boxWidth:9,boxHeight:9,padding:18,font:{size:11}}},
-         tooltip:{callbacks:{label:ctx=>" "+ctx.dataset.label+": "+fmtInt(ctx.parsed.y)}}
+         tooltip:{
+           callbacks:{
+             title:items=>items.length?items[0].label.join(" · "):"",
+             label:ctx=>" "+ctx.dataset.label+": "+fmtInt(ctx.parsed.y)
+           }
+         }
        },
        scales:{
-         x:{grid:{display:false},ticks:{color:"#69717d",font:{size:11}}},
-         y:{beginAtZero:true,grace:"12%",ticks:{precision:0,color:"#69717d",font:{size:11}},grid:{color:"#edf0f3"}}
+         x:{grid:{display:false},ticks:{color:"#69717d",font:{size:10},padding:8}},
+         y:{beginAtZero:true,grace:"18%",ticks:{precision:0,color:"#69717d",font:{size:11}},grid:{color:"#edf0f3"}}
        }
      }
    });
