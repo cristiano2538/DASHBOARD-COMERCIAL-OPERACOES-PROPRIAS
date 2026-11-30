@@ -332,8 +332,8 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
 <div class="card"><div class="klabel">Pagamentos</div><div class="kvalue" id="kPag">—</div><div class="ksub">1ª mensalidade cobrada paga = S</div></div>
 <div class="card"><div class="klabel">Conversão Inscritos → Matrículas</div><div class="kvalue" id="kConv1">—</div><div class="ksub">Matrículas ÷ inscritos</div></div>
 <div class="card"><div class="klabel">Conversão Matrículas → Pagamentos</div><div class="kvalue" id="kConv2">—</div><div class="ksub">Pagamentos ÷ matrículas</div></div>
-<div class="card yoy-summary-card"><div class="klabel">Inscritos YOY acumulado</div><div class="kvalue" id="kInsYOY">—</div><div class="ksub">Acumulado até 27/11/2026</div></div>
-<div class="card yoy-summary-card"><div class="klabel">Matrículas YOY acumulado</div><div class="kvalue" id="kMatYOY">—</div><div class="ksub">Acumulado até 27/11/2026</div></div>
+<div class="card yoy-summary-card"><div class="klabel">Inscritos YOY acumulado</div><div class="kvalue" id="kInsYOY">—</div><div class="ksub">Acumulado até <span id="kInsYOYDate">—</span></div></div>
+<div class="card yoy-summary-card"><div class="klabel">Matrículas YOY acumulado</div><div class="kvalue" id="kMatYOY">—</div><div class="ksub">Acumulado até <span id="kMatYOYDate">—</span></div></div>
 </section>
 <div class="grid2 charts-overview">
 <div class="panel"><h2>Evolução diária</h2><div class="chartbox"><canvas id="trend"></canvas></div><p style="font-size:11px;color:var(--muted);margin:8px 0 0;line-height:1.4"><strong>Observação:</strong> 23/11 concentra 5.605 inscrições (3.827 na Op. I e 1.778 na Op. II); 1.182 são do polo Goiânia/GO – Centro. Os códigos de inscrição não se repetem na base. O pico foi mantido conforme a data registrada na extração.</p></div>
@@ -411,8 +411,8 @@ document.addEventListener('DOMContentLoaded',function(){
 <section class="panel" id="yoyPanel" style="margin-top:18px">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
 <div><h2 style="font-size:18px;margin:0 0 5px">Acompanhamento YOY — realizado x ano anterior</h2>
-<p style="margin:0;color:var(--muted)">Compare inscritos e matrículas por operação, considerando a data atual e o dia equivalente na base histórica YOY. O acumulado está atualizado até 27/11/2026.</p></div>
-<div class="yoy-export-actions"><div style="font-size:11px;color:var(--muted);font-weight:650">BASE YOY: PLANILHA AJUSTADA 27/11/2026</div></div>
+<p style="margin:0;color:var(--muted)">Compare inscritos e matrículas por operação, considerando a data atual e o dia equivalente na base histórica YOY. O acumulado acompanha automaticamente a última data disponível na base atual: <strong id="yoyCutoffNote">—</strong>.</p></div>
+<div class="yoy-export-actions"><div style="font-size:11px;color:var(--muted);font-weight:650">REFERÊNCIA DA BASE HISTÓRICA YOY: PLANILHA AJUSTADA EM 27/11/2026</div></div>
 </div>
 <div class="filters" style="margin:14px 0">
 <label>Data atual<select id="yoyDate"></select></label>
@@ -506,6 +506,9 @@ function render(){
  const yoyIns=yoyRows.reduce((sum,r)=>sum+Number(r.InscritosYOY||0),0);
  const yoyMat=yoyRows.reduce((sum,r)=>sum+Number(r.MatriculasYOY||0),0);
  el('kInsYOY').textContent=fmt(yoyIns);el('kMatYOY').textContent=fmt(yoyMat);
+ const yoyCutoffLabel=yoyCutoff?yoyCutoff.split('-').reverse().join('/'):'sem data disponível';
+ el('kInsYOYDate').textContent=yoyCutoffLabel;el('kMatYOYDate').textContent=yoyCutoffLabel;
+ el('yoyCutoffNote').textContent=yoyCutoffLabel;
  // Comparativo YOY abaixo de Inscritos e Matrículas: exibido apenas quando o recorte é comparável.
  const yoyComparable=el('polo').value==='Todos'&&el('uf').value==='Todos';
  function setYOYDelta(id,current,previous){
@@ -725,7 +728,11 @@ document.addEventListener('DOMContentLoaded', function(){
    </tr>`;
   }).join('');
   document.querySelector('#yoyTable tbody').innerHTML=(dailyRows||'')+accRows;
-  document.getElementById('yoyNote').textContent=`Comparação diária por operação. Data atual: ${date?date.split('-').reverse().join('/'):'—'}. Base YOY revisada com a planilha ajustada em 27/11/2026. A série cobre 01/11/2026 a 30/05/2027; os registros de inscritos e matrículas começam em 14/11/2026, e os dias anteriores constam zerados no arquivo. Não há série YOY comparável de pagamentos.`;
+  const latestCurrentDates=(DATA.daily||[]).filter(r=>op==='Todas'||r.Operação===op).map(r=>String(r.Data||'').slice(0,10)).filter(Boolean).sort();
+  const latestHistoryDates=YOY_DATA.filter(r=>op==='Todas'||r.Operação===op).map(r=>r.DataAtual).filter(Boolean).sort();
+  const lastCurrent=latestCurrentDates.at(-1)||'',lastHistory=latestHistoryDates.at(-1)||'';
+  const accumulatedThrough=lastCurrent&&lastHistory?(lastCurrent<lastHistory?lastCurrent:lastHistory):(lastCurrent||lastHistory);
+  document.getElementById('yoyNote').textContent=`Comparação diária por operação. Data atual: ${date?date.split('-').reverse().join('/'):'—'}. O acumulado é calculado até ${accumulatedThrough?accumulatedThrough.split('-').reverse().join('/'):'a última data disponível'}. A base histórica YOY utilizada foi ajustada em 27/11/2026. A série cobre 01/11/2026 a 30/05/2027; os registros de inscritos e matrículas começam em 14/11/2026, e os dias anteriores constam zerados no arquivo. Não há série YOY comparável de pagamentos.`;
  }
  [dateEl,opEl].forEach(e=>e.addEventListener('change',render));render();
 });
@@ -1022,7 +1029,12 @@ document.addEventListener('DOMContentLoaded', function(){
  function summaryRows(){
   const filters=currentFilters(),rows=currentGlobalRows(),sum=k=>rows.reduce((a,r)=>a+num(r[k]),0);
   const yoyOps=filters.Operação==='Todas'?[...new Set(YOY_DATA.map(r=>r.Operação))]:[filters.Operação];
-  let yI=0,yM=0;const cutoff='2026-11-26';
+  const actualDates=(DATA.daily||[]).filter(r=>yoyOps.includes(r.Operação)).map(r=>String(r.Data||'').slice(0,10)).filter(Boolean).sort();
+  const yoyDates=YOY_DATA.filter(r=>yoyOps.includes(r.Operação)).map(r=>r.DataAtual).filter(Boolean).sort();
+  const latestActual=actualDates.at(-1)||'',latestYoy=yoyDates.at(-1)||'';
+  const cutoff=latestActual&&latestYoy?(latestActual<latestYoy?latestActual:latestYoy):(latestActual||latestYoy);
+  const cutoffLabel=cutoff?cutoff.split('-').reverse().join('/'):'sem data disponível';
+  let yI=0,yM=0;
   YOY_DATA.filter(r=>yoyOps.includes(r.Operação)&&r.DataAtual<=cutoff).forEach(r=>{yI+=num(r.InscritosYOY);yM+=num(r.MatriculasYOY);});
   return [
    {Indicador:'Data da exportação',Valor:new Date().toLocaleString('pt-BR')},
@@ -1035,8 +1047,8 @@ document.addEventListener('DOMContentLoaded', function(){
    {Indicador:'Pagamentos',Valor:sum('Pagamentos')},
    {Indicador:'Conversão Inscritos → Matrículas',Valor:sum('Inscritos')?sum('Matrículas')/sum('Inscritos'):0},
    {Indicador:'Conversão Matrículas → Pagamentos',Valor:sum('Matrículas')?sum('Pagamentos')/sum('Matrículas'):0},
-   {Indicador:'Inscritos YOY acumulado até 27/11/2026',Valor:yI},
-   {Indicador:'Matrículas YOY acumulado até 27/11/2026',Valor:yM}
+   {Indicador:'Inscritos YOY acumulado até '+cutoffLabel,Valor:yI},
+   {Indicador:'Matrículas YOY acumulado até '+cutoffLabel,Valor:yM}
   ];
  }
  function zerosRows(){
