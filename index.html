@@ -57,6 +57,13 @@ th.sortable{cursor:pointer;user-select:none}th.sortable:hover{background:#fff3bf
 .zero-panel{height:auto!important;align-self:stretch}
 
 /* Indicadores por polo: métricas centralizadas e nome do polo alinhado à esquerda */
+/* Tabela de indicadores por polo: tipografia integralmente preta */
+.tablewrap table thead th,
+.tablewrap table tbody td,
+.tablewrap table tbody td strong,
+.tablewrap table thead th * {
+ color:#20242b!important;
+}
 .tablewrap table thead th,.tablewrap table tbody td {text-align:center!important}
 .tablewrap table thead th:first-child,.tablewrap table tbody td:first-child {text-align:left!important}
 @media(max-width:520px){.rankwrap{grid-template-columns:1fr}.rankrow{grid-template-columns:24px minmax(0,1fr) 50px;gap:7px;font-size:11px}}
