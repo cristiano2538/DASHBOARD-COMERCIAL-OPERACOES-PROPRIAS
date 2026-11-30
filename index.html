@@ -76,15 +76,18 @@ main{width:100%;max-width:1500px;margin:0 auto}
 .chartbox{width:100%;min-width:0;max-width:100%;overflow:hidden}
 .chartbox canvas{display:block;max-width:100%!important}
 .rankwrap,.rankcol{min-width:0;max-width:100%}
-.goal-meta{display:block;margin-top:10px;color:#111827;font-variant-numeric:tabular-nums;min-width:0}
-.goal-progress-track{width:100%;height:10px;background:#e8eaee;border-radius:999px;overflow:hidden;margin:8px 0 10px}
-.goal-progress-fill{height:100%;width:0;background:#f2c400;border-radius:999px;transition:width .35s ease}
-.goal-attainment{font-size:12px;line-height:1.2;font-weight:500;color:#53657e;margin:0 0 13px}
-.goal-separator{height:1px;background:#e4e7eb;margin:0 0 11px}
-.goal-details{display:grid;gap:7px;min-width:0}
+.goal-meta{display:block;margin-top:8px;color:#111827;font-variant-numeric:tabular-nums;min-width:0}
+.goal-separator-top,.goal-separator-bottom{height:1px;background:#e4e7eb}
+.goal-separator-top{margin:0 0 11px}
+.goal-separator-bottom{margin:12px 0 8px}
+.goal-details{display:grid;gap:7px;min-width:0;margin-bottom:11px}
 .goal-details .goal-line{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.2;color:#53657e}
 .goal-details .goal-line span,.goal-details .goal-line strong{font-size:12px;font-weight:500;color:#53657e}
 .goal-details .goal-line strong{white-space:nowrap}
+.goal-progress-track{width:100%;height:10px;background:#e8eaee;border-radius:999px;overflow:hidden;margin:0 0 10px}
+.goal-progress-fill{height:100%;width:0;background:#f2c400;border-radius:999px;transition:width .35s ease}
+.goal-attainment{font-size:12px;line-height:1.2;font-weight:500;color:#53657e;margin:0}
+.goal-meta+.yoy-delta{margin-top:0}
 @media(max-width:520px){.goal-attainment{font-size:10px}.goal-details .goal-line span,.goal-details .goal-line strong{font-size:10px}}.tablewrap table{min-width:1450px}.tablewrap td.meta-cell{color:#66717f;background:#fafbfc}.tablewrap td.goal-achievement{font-weight:800}.tablewrap td.goal-met{color:#16803c;background:#effaf3}.tablewrap td.goal-miss{color:#c62828;background:#fff3f2}.tablewrap td.gap-positive{color:#16803c;font-weight:800}.tablewrap td.gap-negative{color:#c62828;font-weight:800}
 @media(max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
 
@@ -521,15 +524,16 @@ function render(){
   const attainment=target?real/target*100:0;
   const progress=Math.max(0,Math.min(100,attainment));
   el(id).innerHTML=
+   '<div class="goal-separator-top"></div>'+
    '<div class="goal-details">'+
     '<div class="goal-line"><span>Meta Edital</span><strong>'+fmt(target)+'</strong></div>'+
     '<div class="goal-line"><span>GAP</span><strong>'+gapFmt(gap)+'</strong></div>'+
    '</div>'+
-   '<div class="goal-separator"></div>'+
    '<div class="goal-progress-track" role="img" aria-label="Atingimento '+pct(attainment)+' da Meta Edital">'+
     '<div class="goal-progress-fill" style="width:'+progress.toFixed(2)+'%"></div>'+
    '</div>'+
-   '<div class="goal-attainment">'+pct(attainment)+' atingimento</div>';
+   '<div class="goal-attainment">'+pct(attainment)+' atingimento</div>'+
+   '<div class="goal-separator-bottom"></div>';
  };
  setGoalLine('kInsGoal',ins,metaIns);
  setGoalLine('kMatGoal',mat,metaMat);
