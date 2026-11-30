@@ -213,7 +213,7 @@ body.dark-theme .swot-alt-meta{color:#b7c0cc!important}
 .black-dashboard-head h2{font-size:21px;margin:3px 0 4px;color:#20242b;letter-spacing:-.3px}
 .black-dashboard-head p{font-size:12px;color:#69717d;margin:0}
 .black-close-btn{border:1px solid #d9dde3;background:#fff;border-radius:8px;padding:8px 11px;color:#4c5561;font-size:11px;font-weight:700;cursor:pointer}
-.black-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.black-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .black-kpi{border:1px solid #e8eaee;border-radius:10px;padding:14px 15px;background:#fafbfc;min-width:0}
 .black-kpi-label{font-size:10px;letter-spacing:.45px;text-transform:uppercase;font-weight:800;color:#727b87}
 .black-kpi-value{font-size:25px;line-height:1.2;font-weight:850;letter-spacing:-.6px;color:#20242b;margin:5px 0 3px;font-variant-numeric:tabular-nums}
@@ -262,6 +262,7 @@ body.dark-theme .black-table td{border-color:#353d48;color:#e0e5eb}
 body.dark-theme .black-table tbody tr:hover{background:#292a23}
 body.dark-theme .black-table-controls select,body.dark-theme .black-table-controls input,body.dark-theme .black-close-btn{background:#222831;border-color:#49515d;color:#edf0f4}
 body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
+@media(max-width:1100px){.black-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:850px){.black-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.black-top5-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.black-entry-strip{align-items:flex-start;flex-direction:column}.black-open-btn{width:100%}.black-dashboard{padding:14px}.black-dashboard-head h2{font-size:18px}.black-kpi-value{font-size:22px}.black-op-summary{grid-template-columns:1fr}.black-kpis{gap:8px}.black-kpi{padding:11px}.black-kpi-label{font-size:9px}}
 </style>
@@ -303,6 +304,7 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
   <div class="black-kpi"><div class="black-kpi-label">Matrículas realizadas</div><div class="black-kpi-value" id="blackRealTotal">—</div><div class="black-kpi-sub" id="blackUpdatedThrough">Período 25 a 30/11</div></div>
   <div class="black-kpi"><div class="black-kpi-label">Atingimento geral</div><div class="black-kpi-value" id="blackPercentTotal">—</div><div class="black-kpi-sub" id="blackRemainingTotal">—</div></div>
   <div class="black-kpi"><div class="black-kpi-label">Polos classificados</div><div class="black-kpi-value" id="blackQualifiedTotal">—</div><div class="black-kpi-sub" id="blackZeroTotal">—</div></div>
+  <div class="black-kpi"><div class="black-kpi-label">CAC por aluno matriculado</div><div class="black-kpi-value" id="blackCAC">—</div><div class="black-kpi-sub" id="blackCACSub">Investimento da ação: R$ 17.000,00</div></div>
  </div>
  <div class="black-op-summary" id="blackOperationSummary"></div>
  <div class="black-section-head"><div><h3>TOP 5 de cada operação</h3><p>Ranking pelo maior percentual de atingimento da meta Black</p></div><span class="black-status wait">Classificação para premiação exige 100% da meta</span></div>
@@ -1076,6 +1078,8 @@ document.addEventListener('DOMContentLoaded', function(){
  const BLACK_START="2026-11-25", BLACK_END="2026-11-30";
  const fmtInt=n=>new Intl.NumberFormat("pt-BR",{maximumFractionDigits:0}).format(n||0);
  const fmtPct=n=>new Intl.NumberFormat("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}).format(n||0)+"%";
+ const fmtMoney=n=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(n||0);
+ const BLACK_INVESTMENT=17000;
  const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  const percent=(real,meta)=>meta?real/meta*100:0;
  function rowsFromMain(){
@@ -1114,6 +1118,9 @@ document.addEventListener('DOMContentLoaded', function(){
    document.getElementById("blackRemainingTotal").textContent=totalReal>=totalMeta?"Meta geral superada":fmtInt(totalMeta-totalReal)+" matrículas para a meta";
    document.getElementById("blackQualifiedTotal").textContent=fmtInt(qualified);
    document.getElementById("blackZeroTotal").textContent=fmtInt(zeros)+" polos sem matrícula no período";
+   const cac=totalReal>0?BLACK_INVESTMENT/totalReal:null;
+   document.getElementById("blackCAC").textContent=cac===null?"—":fmtMoney(cac);
+   document.getElementById("blackCACSub").textContent="Investimento: "+fmtMoney(BLACK_INVESTMENT)+" ÷ "+fmtInt(totalReal)+" matrículas";
    const latest=(DATA.daily||[]).filter(x=>x.Indicador==="Matrículas"&&x.Data>=BLACK_START&&x.Data<=BLACK_END).reduce((m,x)=>x.Data>m?x.Data:m,"");
    const latestLabel=latest?latest.slice(8,10)+"/"+latest.slice(5,7)+"/"+latest.slice(0,4):"sem registros no período";
    document.getElementById("blackUpdatedThrough").textContent="Realizado carregado até "+latestLabel;
