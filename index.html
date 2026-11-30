@@ -334,7 +334,7 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
  </div>
  <div class="black-op-summary" id="blackOperationSummary"></div>
  <div class="black-daily-chart-panel">
-  <div class="black-section-head"><div><h3>Evolução diária de matrículas</h3><p>Matrículas realizadas por dia, de 25 a 30/11, com comparação entre as operações e o total</p></div><span class="black-daily-chart-total" id="blackDailyChartTotal">1.014 matrículas no período</span></div>
+  <div class="black-section-head"><div><h3>Evolução diária de matrículas</h3><p>Matrículas acumuladas nos dias 28 e 29/11, com comparação entre as operações e o total do plantão</p></div><span class="black-daily-chart-total" id="blackDailyChartTotal">1.014 matrículas no período</span></div>
   <div class="black-daily-chart-wrap"><canvas id="blackDailyChart" role="img" aria-label="Gráfico de matrículas por dia nas Operações Próprias I e II, com total diário"></canvas></div>
  </div>
  <div class="black-section-head"><div><h3>TOP 5 de cada operação</h3><p>Ranking pelo maior percentual de atingimento da meta Black</p></div><span class="black-status wait">Classificação para premiação exige 100% da meta</span></div>
@@ -1184,26 +1184,18 @@ document.addEventListener('DOMContentLoaded', function(){
  function statusPill(x){return '<span class="black-status '+statusClass(x.Status)+'">'+(x.Status==="Classificado"?"CLASSIFICADO":x.Status==="Zerado"?"ZERADO":"EM DISPUTA")+'</span>';}
  let blackDailyChart=null;
  function renderDailyChart(){
-   const dates=[];
-   const start=new Date(BLACK_START+"T12:00:00");
-   const end=new Date(BLACK_END+"T12:00:00");
-   for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
-     dates.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"));
-   }
-   const dailyMap=new Map(dates.map(d=>[d,{op1:0,op2:0,total:0}]));
+   const plantaoDates=new Set(["2026-11-28","2026-11-29"]);
+   const consolidated={op1:0,op2:0,total:0};
    (DATA.daily||[]).forEach(r=>{
-     if(r.Indicador!=="Matrículas"||!dailyMap.has(r.Data))return;
-     const row=dailyMap.get(r.Data);
-     if(r.Operação==="Operação Própria I")row.op1+=Number(r.Quantidade||0);
-     else if(r.Operação==="Operação Própria II")row.op2+=Number(r.Quantidade||0);
-     row.total=row.op1+row.op2;
+     if(r.Indicador!=="Matrículas"||!plantaoDates.has(r.Data))return;
+     if(r.Operação==="Operação Própria I")consolidated.op1+=Number(r.Quantidade||0);
+     else if(r.Operação==="Operação Própria II")consolidated.op2+=Number(r.Quantidade||0);
    });
-   const dayRows=dates.map(d=>dailyMap.get(d));
-   const total=dayRows.reduce((a,r)=>a+r.total,0);
+   consolidated.total=consolidated.op1+consolidated.op2;
+   const dayRows=[consolidated];
    const totalLabel=document.getElementById("blackDailyChartTotal");
-   if(totalLabel)totalLabel.textContent=fmtInt(total)+" matrículas no período";
-   const weekday=new Intl.DateTimeFormat("pt-BR",{weekday:"long"});
-   const chartLabels=dates.map(d=>[weekday.format(new Date(d+"T12:00:00")),d.slice(8,10)+"/"+d.slice(5,7)]);
+   if(totalLabel)totalLabel.textContent=fmtInt(consolidated.total)+" matrículas no plantão";
+   const chartLabels=[["Plantão","28 e 29/11"]];
    const canvas=document.getElementById("blackDailyChart");
    if(!canvas||typeof Chart==="undefined")return;
    if(blackDailyChart)blackDailyChart.destroy();
@@ -1212,9 +1204,9 @@ document.addEventListener('DOMContentLoaded', function(){
      data:{
        labels:chartLabels,
        datasets:[
-         {type:"bar",label:"Operação Própria I",data:dayRows.map(r=>r.op1),backgroundColor:"#f2c400",borderRadius:4,maxBarThickness:30},
-         {type:"bar",label:"Operação Própria II",data:dayRows.map(r=>r.op2),backgroundColor:"#737b87",borderRadius:4,maxBarThickness:30},
-         {type:"line",label:"Total diário",data:dayRows.map(r=>r.total),borderColor:"#20242b",backgroundColor:"#20242b",pointBackgroundColor:"#20242b",pointBorderColor:"#fff",pointBorderWidth:2,pointRadius:4,pointHoverRadius:6,borderWidth:2,tension:.25,fill:false}
+         {type:"bar",label:"Operação Própria I",data:dayRows.map(r=>r.op1),backgroundColor:"#f2c400",borderRadius:4,maxBarThickness:70},
+         {type:"bar",label:"Operação Própria II",data:dayRows.map(r=>r.op2),backgroundColor:"#737b87",borderRadius:4,maxBarThickness:70},
+         {type:"line",label:"Total do plantão",data:dayRows.map(r=>r.total),borderColor:"#20242b",backgroundColor:"#20242b",pointBackgroundColor:"#20242b",pointBorderColor:"#fff",pointBorderWidth:2,pointRadius:4,pointHoverRadius:6,borderWidth:2,tension:.25,fill:false}
        ]
      },
      plugins:[{
