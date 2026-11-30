@@ -69,7 +69,7 @@ main{width:100%;max-width:1500px;margin:0 auto}
 .chartbox{width:100%;min-width:0;max-width:100%;overflow:hidden}
 .chartbox canvas{display:block;max-width:100%!important}
 .rankwrap,.rankcol{min-width:0;max-width:100%}
-.goal-meta{font-size:10px;line-height:1.35;color:#66717f;margin-top:5px;font-variant-numeric:tabular-nums}.goal-meta strong{font-weight:800;color:#343a40}.goal-meta .goal-gap-up{color:#16803c}.goal-meta .goal-gap-down{color:#c62828}.tablewrap table{min-width:1450px}.tablewrap td.meta-cell{color:#66717f;background:#fafbfc}.tablewrap td.goal-achievement{font-weight:800}.tablewrap td.goal-met{color:#16803c;background:#effaf3}.tablewrap td.goal-miss{color:#c62828;background:#fff3f2}.tablewrap td.gap-positive{color:#16803c;font-weight:800}.tablewrap td.gap-negative{color:#c62828;font-weight:800}
+.goal-meta{display:grid;gap:2px;font-size:10px;line-height:1.3;color:#20242b;margin-top:6px;font-variant-numeric:tabular-nums}.goal-meta .goal-line{display:flex;align-items:baseline;justify-content:space-between;gap:6px;color:#20242b}.goal-meta .goal-line span,.goal-meta .goal-line strong{color:#20242b;font-weight:700}.goal-meta .goal-line strong{white-space:nowrap}.tablewrap table{min-width:1450px}.tablewrap td.meta-cell{color:#66717f;background:#fafbfc}.tablewrap td.goal-achievement{font-weight:800}.tablewrap td.goal-met{color:#16803c;background:#effaf3}.tablewrap td.goal-miss{color:#c62828;background:#fff3f2}.tablewrap td.gap-positive{color:#16803c;font-weight:800}.tablewrap td.gap-negative{color:#c62828;font-weight:800}
 @media(max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
 
 
@@ -502,7 +502,10 @@ function render(){
  const metaPag=rows.reduce((s,r)=>s+Number(r.MetaPagamentos||0),0);
  const setGoalLine=(id,real,target)=>{
   const gap=real-target;
-  el(id).innerHTML='Meta: <strong>'+fmt(target)+'</strong> · Atingimento: <strong>'+pct(target?real/target*100:0)+'</strong> · GAP: <strong class="'+(gap>=0?'goal-gap-up':'goal-gap-down')+'">'+gapFmt(gap)+'</strong>';
+  el(id).innerHTML=
+   '<span class="goal-line"><span>Meta Edital</span><strong>'+fmt(target)+'</strong></span>'+
+   '<span class="goal-line"><span>Atingimento</span><strong>'+pct(target?real/target*100:0)+'</strong></span>'+
+   '<span class="goal-line"><span>GAP</span><strong>'+gapFmt(gap)+'</strong></span>';
  };
  setGoalLine('kInsGoal',ins,metaIns);
  setGoalLine('kMatGoal',mat,metaMat);
