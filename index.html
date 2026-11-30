@@ -521,15 +521,15 @@ function render(){
   const attainment=target?real/target*100:0;
   const progress=Math.max(0,Math.min(100,attainment));
   el(id).innerHTML=
-   '<div class="goal-progress-track" role="img" aria-label="Atingimento '+pct(attainment)+' da Meta Edital">'+
-    '<div class="goal-progress-fill" style="width:'+progress.toFixed(2)+'%"></div>'+
-   '</div>'+
-   '<div class="goal-attainment">'+pct(attainment)+' atingimento</div>'+
-   '<div class="goal-separator"></div>'+
    '<div class="goal-details">'+
     '<div class="goal-line"><span>Meta Edital</span><strong>'+fmt(target)+'</strong></div>'+
     '<div class="goal-line"><span>GAP</span><strong>'+gapFmt(gap)+'</strong></div>'+
-   '</div>';
+   '</div>'+
+   '<div class="goal-separator"></div>'+
+   '<div class="goal-progress-track" role="img" aria-label="Atingimento '+pct(attainment)+' da Meta Edital">'+
+    '<div class="goal-progress-fill" style="width:'+progress.toFixed(2)+'%"></div>'+
+   '</div>'+
+   '<div class="goal-attainment">'+pct(attainment)+' atingimento</div>';
  };
  setGoalLine('kInsGoal',ins,metaIns);
  setGoalLine('kMatGoal',mat,metaMat);
