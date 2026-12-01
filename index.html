@@ -294,14 +294,11 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
 </style>
 <style>
 /* Seleção dos períodos no filtro superior do dashboard */
-.top-period-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1 1 640px;min-width:520px;align-self:stretch}
-.top-period-group{display:grid;grid-template-rows:auto 1fr;gap:6px;min-width:0;padding:8px 10px;background:#f8f9fa;border:1px solid var(--line);border-radius:8px}
-.top-period-heading{font-size:12px;font-weight:750;color:var(--ink);line-height:1.2}
-.top-period-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
-.top-period-fields label{min-width:0;gap:3px;font-size:10px}
-.top-period-fields input{width:100%;min-width:0;height:35px;padding:6px 8px;font-size:12px;border-color:#d8dce2}
+.top-period-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1 1 420px;min-width:320px;align-self:stretch;align-items:end}
+.top-period-controls label{min-width:0;gap:5px;padding:8px 10px;background:#f8f9fa;border:1px solid var(--line);border-radius:8px;font-size:12px;font-weight:700;color:var(--muted)}
+.top-period-controls input{width:100%;min-width:0;height:38px;padding:7px 9px;font-size:13px;border-color:#d8dce2}
 @media(max-width:1050px){.top-period-controls{flex-basis:100%;min-width:0}}
-@media(max-width:520px){.top-period-controls{grid-template-columns:1fr}.top-period-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.top-period-controls{grid-template-columns:1fr 1fr;gap:8px}.top-period-controls label{padding:7px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -366,21 +363,9 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
 <label>Operação<select id="op"><option value="Todas">Todas as operações</option><option>Operação Própria I</option><option>Operação Própria II</option></select></label>
 <label>Polo<select id="polo"><option value="Todos">Todos os polos</option></select></label>
 <label>Estado<select id="uf"><option value="Todos">Todos os estados</option></select></label>
-<div class="top-period-controls" role="group" aria-label="Seleção de períodos">
- <div class="top-period-group">
-  <div class="top-period-heading">Período Inicial</div>
-  <div class="top-period-fields">
-   <label>De<input type="date" id="topPeriodInitialStart" aria-label="Início do período inicial"/></label>
-   <label>Até<input type="date" id="topPeriodInitialEnd" aria-label="Fim do período inicial"/></label>
-  </div>
- </div>
- <div class="top-period-group">
-  <div class="top-period-heading">Período Final</div>
-  <div class="top-period-fields">
-   <label>De<input type="date" id="topPeriodFinalStart" aria-label="Início do período final"/></label>
-   <label>Até<input type="date" id="topPeriodFinalEnd" aria-label="Fim do período final"/></label>
-  </div>
- </div>
+<div class="top-period-controls" role="group" aria-label="Seleção de datas">
+ <label>Data de início<input type="date" id="topPeriodStart" aria-label="Data de início"/></label>
+ <label>Data final<input type="date" id="topPeriodEnd" aria-label="Data final"/></label>
 </div>
 </div>
 <section class="cards">
@@ -1343,24 +1328,29 @@ document.addEventListener('DOMContentLoaded', function(){
 
 <script id="top-period-controls-script">
 (function(){
- const pairs=[
-  ["topPeriodInitialStart","periodInitialStart"],
-  ["topPeriodInitialEnd","periodInitialEnd"],
-  ["topPeriodFinalStart","periodFinalStart"],
-  ["topPeriodFinalEnd","periodFinalEnd"]
- ];
  const get=id=>document.getElementById(id);
- const apply=get("periodApply");
- pairs.forEach(([topId,analysisId])=>{
-  const top=get(topId),analysis=get(analysisId);
-  if(!top||!analysis)return;
-  top.min=analysis.min;top.max=analysis.max;top.value=analysis.value;
-  top.addEventListener("change",()=>{
-   analysis.value=top.value;
-   if(apply)apply.click();
-  });
-  analysis.addEventListener("change",()=>{top.value=analysis.value;});
- });
+ const start=get("topPeriodStart"),end=get("topPeriodEnd"),apply=get("periodApply");
+ const initialStart=get("periodInitialStart"),initialEnd=get("periodInitialEnd");
+ const finalStart=get("periodFinalStart"),finalEnd=get("periodFinalEnd");
+ if(!start||!end||!initialStart||!initialEnd||!finalStart||!finalEnd)return;
+ const setBounds=()=>{
+  start.min=initialStart.min;start.max=initialStart.max;
+  end.min=initialStart.min;end.max=initialStart.max;
+ };
+ setBounds();
+ start.value=initialStart.value;
+ end.value=finalEnd.value;
+ const sync=()=>{
+  if(!start.value||!end.value)return;
+  initialStart.value=start.value;
+  initialEnd.value=start.value;
+  finalStart.value=end.value;
+  finalEnd.value=end.value;
+  if(apply)apply.click();
+ };
+ start.addEventListener("change",sync);
+ end.addEventListener("change",sync);
+ sync();
 })();
 </script>
 </body></html>
