@@ -300,6 +300,40 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
 @media(max-width:1050px){.top-period-controls{flex-basis:100%;min-width:0}}
 @media(max-width:520px){.top-period-controls{grid-template-columns:1fr 1fr;gap:8px}.top-period-controls label{padding:7px;font-size:11px}}
 </style>
+
+<style id="monthly-matrix-styles">
+.monthly-matrix-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:14px 0}
+.monthly-matrix-controls label{min-width:210px}
+.monthly-matrix-controls select{min-width:210px}
+.monthly-matrix-summary{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:10px;margin:12px 0}
+.monthly-summary-card{padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:#f8f9fa}
+.monthly-summary-card small{display:block;color:var(--muted);font-size:11px;font-weight:650}
+.monthly-summary-card strong{display:block;font-size:21px;margin-top:3px;font-variant-numeric:tabular-nums}
+.monthly-matrix-legend{display:flex;align-items:center;gap:7px;margin:10px 0;font-size:11px;color:var(--muted)}
+.monthly-legend-zero,.monthly-legend-active{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid #d5d9df}
+.monthly-legend-zero{background:#ff1616;border-color:#e00000}
+.monthly-legend-active{background:#fff}
+.monthly-matrix-table-wrap{max-height:650px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.monthly-matrix-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:11px}
+.monthly-matrix-table th,.monthly-matrix-table td{padding:8px 7px;text-align:center;border-right:1px solid #20242b;border-bottom:1px solid #20242b;white-space:nowrap;font-variant-numeric:tabular-nums}
+.monthly-matrix-table thead th{position:sticky;z-index:4;color:#fff;background:#079b9b;font-weight:750}
+.monthly-matrix-table thead .matrix-total-row th{top:0;height:34px;background:#fff;color:#20242b;font-size:12px}
+.monthly-matrix-table thead .matrix-week-row th{top:34px;height:28px;background:#fff;color:#20242b;font-weight:500;font-size:10px}
+.monthly-matrix-table thead .matrix-date-row th{top:62px;height:34px;background:#079b9b;color:#fff}
+.monthly-matrix-table thead th:first-child{min-width:245px;text-align:left}
+.monthly-matrix-table thead th:nth-child(2){min-width:88px}
+.monthly-matrix-table thead .matrix-total-row th:first-child,.monthly-matrix-table thead .matrix-week-row th:first-child{background:#fff;color:#20242b}
+.monthly-matrix-table tbody td{background:#fff;color:#20242b;min-width:43px}
+.monthly-matrix-table tbody td.matrix-polo{text-align:left;min-width:245px;font-weight:650}
+.monthly-matrix-table tbody td.matrix-month-total{font-weight:800;background:#f3f4f6;min-width:88px}
+.monthly-matrix-table tbody td.matrix-zero{background:#ff1616;color:#fff;font-weight:800}
+.monthly-matrix-table tbody td.matrix-positive{background:#fff;color:#20242b;font-weight:650}
+.monthly-matrix-table tbody tr:hover td:not(.matrix-zero){background:#fff8db}
+.monthly-matrix-table tbody tr:hover td.matrix-zero{background:#ef0000}
+@media(max-width:700px){.monthly-matrix-summary{grid-template-columns:1fr 1fr}.monthly-matrix-controls{display:grid;grid-template-columns:1fr 1fr}.monthly-matrix-controls label,.monthly-matrix-controls select{min-width:0;width:100%}.monthly-matrix-table thead th:first-child,.monthly-matrix-table tbody td.matrix-polo{min-width:180px}}
+@media(max-width:430px){.monthly-matrix-summary{grid-template-columns:1fr}}
+</style>
+
 </head>
 <body>
 <header class="executive-header">
@@ -406,6 +440,106 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
 </div>
 <div class="daily-note" id="dailyStatus">Dados carregados diretamente das extrações. Os polos zerados são listados por indicador para facilitar o acompanhamento e a cobrança.</div>
 </section>
+
+<section class="daily-panel monthly-matrix-panel" id="monthlyPoleEvolution" style="margin-top:18px">
+ <div class="daily-head">
+  <div>
+   <h2>Evolução Mensal de Matrículas por Polo</h2>
+   <div class="note">Acompanhe a produção diária de matrículas por polo ao longo do mês. As células em vermelho indicam dias sem matrícula registrada.</div>
+  </div>
+ </div>
+ <div class="monthly-matrix-controls">
+  <label>Operação
+   <select id="monthlyMatrixOperation">
+    <option value="Operação Própria I">Operação Própria I</option>
+    <option value="Operação Própria II">Operação Própria II</option>
+    <option value="Todas">Todas as operações</option>
+   </select>
+  </label>
+  <label>Mês
+   <select id="monthlyMatrixMonth"></select>
+  </label>
+ </div>
+ <div class="monthly-matrix-summary" id="monthlyMatrixSummary"></div>
+ <div class="monthly-matrix-legend"><span class="monthly-legend-zero"></span> Dia sem matrícula <span class="monthly-legend-active"></span> Dia com matrícula</div>
+ <div class="monthly-matrix-table-wrap">
+  <table class="monthly-matrix-table" id="monthlyMatrixTable">
+   <thead></thead><tbody></tbody>
+  </table>
+ </div>
+ <div class="daily-note" id="monthlyMatrixStatus">Selecione a operação e o mês para visualizar a evolução.</div>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const operationEl=document.getElementById('monthlyMatrixOperation');
+ const monthEl=document.getElementById('monthlyMatrixMonth');
+ const table=document.getElementById('monthlyMatrixTable');
+ const summary=document.getElementById('monthlyMatrixSummary');
+ const status=document.getElementById('monthlyMatrixStatus');
+ if(!operationEl||!monthEl||!table)return;
+ const rows=DATA.daily||[];
+ const months=[...new Set(rows.map(r=>String(r.Data||'').slice(0,7)).filter(m=>/^\\d{4}-\\d{2}$/.test(m)))].sort();
+ const latestMonth=months[months.length-1]||'';
+ const daysInMonth=(key)=>{const [y,m]=key.split('-').map(Number);return new Date(y,m,0).getDate();};
+ const latestRecordedDay=key=>{
+  const dates=rows.filter(r=>String(r.Data||'').startsWith(key+'-')).map(r=>Number(String(r.Data).slice(8,10)));
+  return dates.length?Math.max(...dates):0;
+ };
+ const monthLabel=key=>{const [y,m]=key.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});};
+ months.forEach(key=>{
+  const option=document.createElement('option');option.value=key;
+  option.textContent=monthLabel(key).replace(/^./,s=>s.toLocaleUpperCase('pt-BR'));
+  monthEl.appendChild(option);
+ });
+ if(months.length){
+  const fullMonths=months.filter(key=>latestRecordedDay(key)>=15);
+  monthEl.value=fullMonths.length?fullMonths[fullMonths.length-1]:latestMonth;
+ }
+ const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const fmt=value=>Number(value||0).toLocaleString('pt-BR');
+ const dateKey=(key,day)=>key+'-'+String(day).padStart(2,'0');
+ const render=()=>{
+  const op=operationEl.value,month=monthEl.value;
+  if(!month){table.querySelector('thead').innerHTML='';table.querySelector('tbody').innerHTML='<tr><td>Não há dados mensais disponíveis.</td></tr>';summary.innerHTML='';status.textContent='';return;}
+  const latestMonthKey=months[months.length-1];
+  const numberOfDays=month===latestMonthKey?Math.max(1,latestRecordedDay(month)):daysInMonth(month);
+  const dates=Array.from({length:numberOfDays},(_,i)=>dateKey(month,i+1));
+  const weekday=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long'});
+  const polos=DATA.polo.filter(p=>op==='Todas'||p.Operação===op);
+  const lookup=new Map();
+  rows.filter(r=>r.Indicador==='Matrículas'&&String(r.Data||'').slice(0,7)===month&&(op==='Todas'||r.Operação===op)).forEach(r=>{
+   const key=r.Operação+'|'+r.Polo+'|'+String(r.Data).slice(0,10);
+   lookup.set(key,(lookup.get(key)||0)+Number(r.Quantidade||0));
+  });
+  const matrix=polos.map(p=>{
+   const values=dates.map(date=>lookup.get(p.Operação+'|'+p.Polo+'|'+date)||0);
+   return {...p,values,total:values.reduce((a,v)=>a+v,0)};
+  }).sort((a,b)=>b.total-a.total||a.Polo.localeCompare(b.Polo,'pt-BR'));
+  const totalsByDay=dates.map((_,i)=>matrix.reduce((sum,p)=>sum+p.values[i],0));
+  const grandTotal=matrix.reduce((sum,p)=>sum+p.total,0);
+  const withMovement=matrix.filter(p=>p.total>0).length;
+  const noMovement=matrix.length-withMovement;
+  summary.innerHTML=[
+   ['Matrículas no mês',fmt(grandTotal)],
+   ['Polos com matrícula',fmt(withMovement)],
+   ['Polos sem matrícula no mês',fmt(noMovement)]
+  ].map(([label,value])=>'<div class="monthly-summary-card"><small>'+label+'</small><strong>'+value+'</strong></div>').join('');
+  const totalRow='<tr class="matrix-total-row"><th>Total</th><th>'+fmt(grandTotal)+'</th>'+totalsByDay.map(v=>'<th>'+fmt(v)+'</th>').join('')+'</tr>';
+  const weekRow='<tr class="matrix-week-row"><th>Dia da semana</th><th>—</th>'+dates.map(d=>'<th>'+escapeHtml(weekday(d))+'</th>').join('')+'</tr>';
+  const dateRow='<tr class="matrix-date-row"><th>POLO</th><th>Total mês</th>'+dates.map(d=>'<th>'+d.slice(8,10)+'/'+d.slice(5,7)+'</th>').join('')+'</tr>';
+  table.querySelector('thead').innerHTML=totalRow+weekRow+dateRow;
+  table.querySelector('tbody').innerHTML=matrix.map(p=>{
+   const values=p.values.map((v,i)=>'<td class="'+(v===0?'matrix-zero':'matrix-positive')+'" title="'+escapeHtml(p.Polo)+' — '+dates[i].split('-').reverse().join('/')+': '+fmt(v)+' matrícula(s)">'+(v===0?'0':fmt(v))+'</td>').join('');
+   return '<tr><td class="matrix-polo" title="'+escapeHtml(p.Polo)+'">'+escapeHtml(p.Polo)+'</td><td class="matrix-month-total">'+fmt(p.total)+'</td>'+values+'</tr>';
+  }).join('')||'<tr><td colspan="'+(dates.length+2)+'">Nenhum polo encontrado.</td></tr>';
+  status.textContent='Período: '+monthLabel(month)+' | '+matrix.length+' polos | Ordenação: maior total de matrículas no mês para menor. A última competência parcial exibe somente até o último dia com dados na extração.';
+ };
+ operationEl.addEventListener('change',render);
+ monthEl.addEventListener('change',render);
+ render();
+});
+</script>
+
 <script>
 document.addEventListener('DOMContentLoaded',function(){
  const dailyRows=DATA.daily||[], dateEl=document.getElementById('dailyDate'), opEl=document.getElementById('dailyOp'), searchEl=document.getElementById('dailySearch');
