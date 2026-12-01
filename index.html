@@ -339,6 +339,19 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
 @media(max-width:430px){.monthly-matrix-summary{grid-template-columns:1fr 1fr}}
 </style>
 
+<style id="daily-collapsible-styles">
+.daily-collapsible{margin:10px 0;border:1px solid var(--line);border-radius:9px;background:#fff;overflow:hidden}
+.daily-collapsible>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px;padding:8px 12px;cursor:pointer;list-style:none;background:#f7f8fa;color:var(--ink);font-size:12px}
+.daily-collapsible>summary::-webkit-details-marker{display:none}
+.daily-collapsible>summary::after{content:"+";display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;height:22px;border:1px solid #d7dce2;border-radius:5px;background:#fff;color:#333;font-size:16px;font-weight:700;line-height:1}
+.daily-collapsible[open]>summary::after{content:"−"}
+.daily-collapse-meta{margin-left:auto;color:var(--muted);font-size:11px;font-weight:500}
+.daily-collapse-counts{display:flex;align-items:center;gap:7px;margin-left:auto;color:var(--muted);font-size:11px;font-weight:500;flex-wrap:wrap}
+.daily-collapse-counts b{color:var(--ink);font-weight:800}
+.daily-collapsible .daily-table,.daily-collapsible .zero-panels{margin:0;border:0;border-radius:0}
+.daily-collapsible .zero-panels{padding:9px}
+@media(max-width:650px){.daily-collapsible>summary{align-items:flex-start;flex-wrap:wrap}.daily-collapse-meta,.daily-collapse-counts{margin-left:0;width:calc(100% - 34px)}}
+</style>
 </head>
 <body>
 <header class="executive-header">
@@ -437,12 +450,18 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
 <div class="daily-head"><div><h2>Acompanhamento Diário por Polo</h2><div class="note">Consulte o realizado de inscrições, matrículas e pagamentos por polo e por data, com base nas extrações de 30/11/2026 (pagamentos registrados até 26/11/2026).</div></div></div>
 <div class="daily-controls"><label>Selecionar data<select id="dailyDate"></select></label><label>Operação<select id="dailyOp"><option value="Todas">Todas as operações</option><option>Operação Própria I</option><option>Operação Própria II</option></select></label><label>Pesquisar polo<input id="dailySearch" placeholder="Digite o nome do polo" type="search"/></label></div>
 <div class="daily-kpis" id="dailyKpis"></div>
-<div class="daily-table"><table id="dailyTable"><thead><tr><th>Operação</th><th><button class="sort-daily" data-key="Polo" type="button">Polo ↕</button></th><th><button class="sort-daily" data-key="Inscritos" type="button">Inscritos no dia ↕</button></th><th><button class="sort-daily" data-key="Matrículas" type="button">Matrículas no dia ↕</button></th><th><button class="sort-daily" data-key="Pagamentos" type="button">Pagamentos no dia ↕</button></th></tr></thead><tbody></tbody></table></div>
-<div class="zero-panels" id="dailyZeroPanels">
+<details class="daily-collapsible" id="dailyTableDetails">
+ <summary><strong>Detalhamento diário por polo</strong><span class="daily-collapse-meta" id="dailyTableRowsCount">Consulte os dados por polo</span></summary>
+ <div class="daily-table"><table id="dailyTable"><thead><tr><th>Operação</th><th><button class="sort-daily" data-key="Polo" type="button">Polo ↕</button></th><th><button class="sort-daily" data-key="Inscritos" type="button">Inscritos no dia ↕</button></th><th><button class="sort-daily" data-key="Matrículas" type="button">Matrículas no dia ↕</button></th><th><button class="sort-daily" data-key="Pagamentos" type="button">Pagamentos no dia ↕</button></th></tr></thead><tbody></tbody></table></div>
+</details>
+<details class="daily-collapsible daily-zero-collapsible" id="dailyZeroDetails">
+ <summary><strong>Polos zerados no dia</strong><span class="daily-collapse-counts">Inscritos <b id="dailySummary_zeroInscritos">—</b> · Matrículas <b id="dailySummary_zeroMatriculas">—</b> · Pagamentos <b id="dailySummary_zeroPagamentos">—</b></span></summary>
+ <div class="zero-panels" id="dailyZeroPanels">
 <div class="zero-panel"><h3>Polos zerados — Inscritos <span class="zero-date" id="zeroDateInscritos"></span></h3><div class="zero-count" id="zeroInscritosCount">—</div><div class="zero-list" id="zeroInscritosList"></div></div>
 <div class="zero-panel"><h3>Polos zerados — Matrículas <span class="zero-date" id="zeroDateMatriculas"></span></h3><div class="zero-count" id="zeroMatriculasCount">—</div><div class="zero-list" id="zeroMatriculasList"></div></div>
 <div class="zero-panel"><h3>Polos zerados — Pagamentos <span class="zero-date" id="zeroDatePagamentos"></span></h3><div class="zero-count" id="zeroPagamentosCount">—</div><div class="zero-list" id="zeroPagamentosList"></div></div>
 </div>
+</details>
 <div class="daily-note" id="dailyStatus">Dados carregados diretamente das extrações. Os polos zerados são listados por indicador para facilitar o acompanhamento e a cobrança.</div>
 </section>
 
@@ -617,6 +636,8 @@ document.addEventListener('DOMContentLoaded',function(){
    if(Object.prototype.hasOwnProperty.call(lookup[key],x.Indicador)) lookup[key][x.Indicador]+=Number(x.Quantidade||0);
   });
   const rows=polos.map(p=>({...p,...(lookup[p.Operação+'|'+p.Polo]||{Inscritos:0,'Matrículas':0,'Pagamentos':0})}));
+  const tableCount=document.getElementById('dailyTableRowsCount');
+  if(tableCount)tableCount.textContent=rows.length.toLocaleString('pt-BR')+' polos no recorte';
   rows.sort((a,b)=>{let av=a[sortKey],bv=b[sortKey]; if(sortKey==='Polo')return sortDir*String(av).localeCompare(String(bv),'pt-BR');return sortDir*(Number(av||0)-Number(bv||0))});
   const totals=['Inscritos','Matrículas','Pagamentos'].map(k=>rows.reduce((sum,r)=>sum+Number(r[k]||0),0));
   const com=rows.filter(r=>r['Matrículas']>0).length,zero=rows.length-com;
@@ -625,6 +646,8 @@ document.addEventListener('DOMContentLoaded',function(){
   [['Inscritos','zeroInscritos'],['Matrículas','zeroMatriculas'],['Pagamentos','zeroPagamentos']].forEach(([metric,id])=>{
    const zeroRows=rows.filter(r=>Number(r[metric]||0)===0).sort((a,b)=>String(a.Polo).localeCompare(String(b.Polo),'pt-BR'));
    document.getElementById(id+'Count').textContent=zeroRows.length.toLocaleString('pt-BR')+' polos';
+   const summaryCount=document.getElementById('dailySummary_'+id);
+   if(summaryCount)summaryCount.textContent=zeroRows.length.toLocaleString('pt-BR');
    document.getElementById(id+'List').innerHTML=zeroRows.length?zeroRows.map(r=>`<div class="zero-item"><span>${r.Polo}</span><small>${r.Operação.replace('Operação Própria ','Op. ')}</small></div>`).join(''):'<div class="zero-empty">Nenhum polo zerado neste indicador.</div>';
   });
   ['zeroDateInscritos','zeroDateMatriculas','zeroDatePagamentos'].forEach(id=>{document.getElementById(id).textContent=date?date.split('-').reverse().join('/'):'—';});
