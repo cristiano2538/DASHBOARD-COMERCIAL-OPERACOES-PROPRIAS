@@ -374,8 +374,8 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
 <div class="card"><div class="klabel">Pagamentos</div><div class="kvalue" id="kPag">—</div><div class="goal-meta" id="kPagGoal">Meta: — · Atingimento: — · GAP: —</div></div>
 <div class="card"><div class="klabel">Conversão Inscritos → Matrículas</div><div class="kvalue" id="kConv1">—</div><div class="ksub">Matrículas ÷ inscritos</div></div>
 <div class="card"><div class="klabel">Conversão Matrículas → Pagamentos</div><div class="kvalue" id="kConv2">—</div><div class="ksub">Pagamentos ÷ matrículas</div></div>
-<div class="card yoy-summary-card"><div class="klabel">Inscritos YOY acumulado</div><div class="kvalue" id="kInsYOY">—</div><div class="ksub">Acumulado até <span id="kInsYOYDate">—</span></div></div>
-<div class="card yoy-summary-card"><div class="klabel">Matrículas YOY acumulado</div><div class="kvalue" id="kMatYOY">—</div><div class="ksub">Acumulado até <span id="kMatYOYDate">—</span></div></div>
+<div class="card yoy-summary-card"><div class="klabel">Inscritos YOY no período</div><div class="kvalue" id="kInsYOY">—</div><div class="ksub">Período selecionado: <span id="kInsYOYDate">—</span></div></div>
+<div class="card yoy-summary-card"><div class="klabel">Matrículas YOY no período</div><div class="kvalue" id="kMatYOY">—</div><div class="ksub">Período selecionado: <span id="kMatYOYDate">—</span></div></div>
 </section>
 <div class="grid2 charts-overview">
 <div class="panel"><h2>Evolução diária</h2><div class="chartbox"><canvas id="trend"></canvas></div><p style="font-size:11px;color:var(--muted);margin:8px 0 0;line-height:1.4"><strong>Observação:</strong> 23/11 concentra 5.605 inscrições (3.827 na Op. I e 1.778 na Op. II); 1.182 são do polo Goiânia/GO – Centro. Os códigos de inscrição não se repetem na base. O pico foi mantido conforme a data registrada na extração.</p></div>
@@ -526,6 +526,19 @@ function getRows(){
  const op=el('op').value,p=el('polo').value,uf=el('uf').value;
  return DATA.polo.filter(x=>(op==='Todas'||x.Operação===op)&&(p==='Todos'||x.Polo===p)&&(uf==='Todos'||getState(x.Polo)===uf));
 }
+function getSelectedPeriod(){
+ const dates=(DATA.daily||[]).map(r=>String(r.Data||'').slice(0,10)).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+ return {start:el('topPeriodStart')?.value||dates[0]||'',end:el('topPeriodEnd')?.value||dates[dates.length-1]||''};
+}
+function getSelectedPeriodTotals(){
+ const period=getSelectedPeriod(),op=el('op').value,polo=el('polo').value,uf=el('uf').value;
+ const totals={Inscritos:0,'Matrículas':0,Pagamentos:0};
+ (DATA.daily||[]).filter(r=>{
+  const date=String(r.Data||'').slice(0,10);
+  return date>=period.start&&date<=period.end&&(op==='Todas'||r.Operação===op)&&(polo==='Todos'||r.Polo===polo)&&(uf==='Todos'||getState(r.Polo)===uf);
+ }).forEach(r=>{if(Object.prototype.hasOwnProperty.call(totals,r.Indicador))totals[r.Indicador]+=Number(r.Quantidade||0);});
+ return totals;
+}
 function renderRank(metric, prefix){
  let rows=getRows().slice().sort((a,b)=>b[metric]-a[metric]);
  let top=rows.slice(0,5), bottom=rows.slice(-5).reverse();
@@ -535,7 +548,7 @@ function renderRank(metric, prefix){
 let detailSortKey='Inscritos',detailSortDir=-1;
 document.querySelectorAll('th.sortable').forEach(th=>{th.tabIndex=0;th.setAttribute('role','button');const sort=()=>{const k=th.dataset.sort;if(detailSortKey===k)detailSortDir*=-1;else{detailSortKey=k;detailSortDir=(k==='Polo'||k==='Operação')?1:-1;}render();};th.addEventListener('click',sort);th.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sort();}});});
 function render(){
- const rows=getRows(), ins=rows.reduce((s,r)=>s+r.Inscritos,0),mat=rows.reduce((s,r)=>s+r.Matrículas,0),pag=rows.reduce((s,r)=>s+r.Pagamentos,0);
+ const rows=getRows(),periodTotals=getSelectedPeriodTotals(),ins=periodTotals.Inscritos,mat=periodTotals['Matrículas'],pag=periodTotals.Pagamentos;
  el('kIns').textContent=fmt(ins);el('kMat').textContent=fmt(mat);el('kPag').textContent=fmt(pag);
  el('kConv1').textContent=pct(ins?mat/ins*100:0);el('kConv2').textContent=pct(mat?pag/mat*100:0);
  const metaIns=rows.reduce((s,r)=>s+Number(r.MetaInscritos||0),0);
@@ -548,34 +561,29 @@ function render(){
   el(id).innerHTML=
    '<div class="goal-separator-top"></div>'+
    '<div class="goal-details">'+
-    '<div class="goal-line"><span>Meta Edital</span><strong>'+fmt(target)+'</strong></div>'+
-    '<div class="goal-line"><span>GAP</span><strong>'+gapFmt(gap)+'</strong></div>'+
+    '<div class="goal-line"><span>Meta Edital (ciclo)</span><strong>'+fmt(target)+'</strong></div>'+
+    '<div class="goal-line"><span>GAP vs. edital</span><strong>'+gapFmt(gap)+'</strong></div>'+
    '</div>'+
    '<div class="goal-progress-track" role="img" aria-label="Atingimento '+pct(attainment)+' da Meta Edital">'+
     '<div class="goal-progress-fill" style="width:'+progress.toFixed(2)+'%"></div>'+
    '</div>'+
-   '<div class="goal-attainment">'+pct(attainment)+' atingimento</div>'+
+   '<div class="goal-attainment">'+pct(attainment)+' atingimento do edital</div>'+
    '<div class="goal-separator-bottom"></div>';
  };
  setGoalLine('kInsGoal',ins,metaIns);
  setGoalLine('kMatGoal',mat,metaMat);
  setGoalLine('kPagGoal',pag,metaPag);
- // YOY acumulado segue o filtro de operação e considera a última data disponível na base.
- const selectedOp=el('op').value;
- const yoyDates=YOY_DATA.filter(r=>selectedOp==='Todas'||r['Operação']===selectedOp).map(r=>r.DataAtual).filter(Boolean).sort();
- const actualDates=DATA.daily.filter(r=>selectedOp==='Todas'||r.Operação===selectedOp).map(r=>String(r.Data||'').slice(0,10)).filter(Boolean).sort();
- const latestYoyDate=yoyDates.length?yoyDates[yoyDates.length-1]:'';
- const latestActualDate=actualDates.length?actualDates[actualDates.length-1]:'';
- const yoyCutoff=latestActualDate&&latestYoyDate?(latestActualDate<latestYoyDate?latestActualDate:latestYoyDate):(latestActualDate||latestYoyDate);
- const yoyRows=YOY_DATA.filter(r=>(selectedOp==='Todas'||r['Operação']===selectedOp)&&r.DataAtual<=yoyCutoff);
+ // YOY acompanha o mesmo intervalo selecionado no topo.
+ const selectedOp=el('op').value,selectedPeriod=getSelectedPeriod();
+ const yoyRows=YOY_DATA.filter(r=>(selectedOp==='Todas'||r['Operação']===selectedOp)&&r.DataAtual>=selectedPeriod.start&&r.DataAtual<=selectedPeriod.end);
  const yoyIns=yoyRows.reduce((sum,r)=>sum+Number(r.InscritosYOY||0),0);
  const yoyMat=yoyRows.reduce((sum,r)=>sum+Number(r.MatriculasYOY||0),0);
- el('kInsYOY').textContent=fmt(yoyIns);el('kMatYOY').textContent=fmt(yoyMat);
- const yoyCutoffLabel=yoyCutoff?yoyCutoff.split('-').reverse().join('/'):'sem data disponível';
- el('kInsYOYDate').textContent=yoyCutoffLabel;el('kMatYOYDate').textContent=yoyCutoffLabel;
- el('yoyCutoffNote').textContent=yoyCutoffLabel;
- // Comparativo YOY abaixo de Inscritos e Matrículas: exibido apenas quando o recorte é comparável.
  const yoyComparable=el('polo').value==='Todos'&&el('uf').value==='Todos';
+ const periodLabel=selectedPeriod.start&&selectedPeriod.end?selectedPeriod.start.split('-').reverse().join('/')+' a '+selectedPeriod.end.split('-').reverse().join('/'):'sem período selecionado';
+ el('kInsYOY').textContent=yoyComparable?fmt(yoyIns):'—';el('kMatYOY').textContent=yoyComparable?fmt(yoyMat):'—';
+ el('kInsYOYDate').textContent=periodLabel;el('kMatYOYDate').textContent=periodLabel;
+ el('yoyCutoffNote').textContent=periodLabel;
+ // Comparativo YOY abaixo de Inscritos e Matrículas: exibido apenas quando o recorte é comparável.
  function setYOYDelta(id,current,previous){
    const node=el(id);if(!node)return;
    if(!yoyComparable||!previous){node.style.display='none';node.textContent='';return;}
@@ -1328,29 +1336,25 @@ document.addEventListener('DOMContentLoaded', function(){
 
 <script id="top-period-controls-script">
 (function(){
- const get=id=>document.getElementById(id);
- const start=get("topPeriodStart"),end=get("topPeriodEnd"),apply=get("periodApply");
- const initialStart=get("periodInitialStart"),initialEnd=get("periodInitialEnd");
- const finalStart=get("periodFinalStart"),finalEnd=get("periodFinalEnd");
- if(!start||!end||!initialStart||!initialEnd||!finalStart||!finalEnd)return;
- const setBounds=()=>{
-  start.min=initialStart.min;start.max=initialStart.max;
-  end.min=initialStart.min;end.max=initialStart.max;
- };
- setBounds();
- start.value=initialStart.value;
- end.value=finalEnd.value;
- const sync=()=>{
-  if(!start.value||!end.value)return;
-  initialStart.value=start.value;
-  initialEnd.value=start.value;
-  finalStart.value=end.value;
-  finalEnd.value=end.value;
-  if(apply)apply.click();
- };
- start.addEventListener("change",sync);
- end.addEventListener("change",sync);
- sync();
+ const start=document.getElementById("topPeriodStart"),end=document.getElementById("topPeriodEnd");
+ if(!start||!end)return;
+ const dates=(DATA.daily||[]).map(r=>String(r.Data||'').slice(0,10)).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+ const minDate=dates[0]||"",maxDate=dates[dates.length-1]||"";
+ start.min=minDate;start.max=maxDate;end.min=minDate;end.max=maxDate;
+ if(!start.value)start.value=minDate;
+ if(!end.value)end.value=maxDate;
+ function update(){
+  if(start.value&&end.value&&start.value>end.value){
+   if(document.activeElement===start)end.value=start.value;
+   else start.value=end.value;
+  }
+  end.min=start.value||minDate;
+  start.max=end.value||maxDate;
+  if(typeof window.render==="function")window.render();
+ }
+ start.addEventListener("change",update);
+ end.addEventListener("change",update);
+ update();
 })();
 </script>
 </body></html>
