@@ -554,7 +554,7 @@ document.addEventListener('DOMContentLoaded',function(){
   ws['!cols']=[{wch:36},{wch:12},...Array.from({length:dayCount},()=>({wch:9}))];
   XLSX.utils.book_append_sheet(wb,ws,'Matrículas por polo');
   wb.Props={Title:'Evolução Mensal de Matrículas por Polo',Subject:'Matrículas diárias por polo',Author:'UNIASSELVI'};
-  const slug=op==='Todas'?'Todas_as_operacoes':op.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'_');
+  const slug=op==='Operação Própria I'?'Op_1':op==='Operação Própria II'?'Op_2':'Todas_as_operacoes';
   XLSX.writeFile(wb,'Evolucao_Matriculas_'+slug+'_'+month+'.xlsx',{compression:true});
  });
  operationEl.addEventListener('change',render);
