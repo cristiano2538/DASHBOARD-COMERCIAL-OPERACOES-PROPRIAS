@@ -302,36 +302,41 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
 </style>
 
 <style id="monthly-matrix-styles">
-.monthly-matrix-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:14px 0}
-.monthly-matrix-controls label{min-width:210px}
-.monthly-matrix-controls select{min-width:210px}
-.monthly-matrix-summary{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:10px;margin:12px 0}
-.monthly-summary-card{padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:#f8f9fa}
-.monthly-summary-card small{display:block;color:var(--muted);font-size:11px;font-weight:650}
-.monthly-summary-card strong{display:block;font-size:21px;margin-top:3px;font-variant-numeric:tabular-nums}
-.monthly-matrix-legend{display:flex;align-items:center;gap:7px;margin:10px 0;font-size:11px;color:var(--muted)}
-.monthly-legend-zero,.monthly-legend-active{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid #d5d9df}
+.monthly-matrix-controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:10px 0}
+.monthly-matrix-controls label{min-width:190px;font-size:11px;gap:4px}
+.monthly-matrix-controls select{min-width:190px;height:36px;padding:7px 9px;font-size:12px}
+.monthly-matrix-export{height:36px;margin-left:auto;padding:8px 13px;border:1px solid #d2ae00;border-radius:8px;background:#f2c400;color:#20242b;font:700 12px Inter,Segoe UI,Arial,sans-serif;cursor:pointer}
+.monthly-matrix-export:hover{background:#ffda24;border-color:#b99a00}
+.monthly-matrix-summary{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:8px;margin:9px 0}
+.monthly-summary-card{padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:#f8f9fa}
+.monthly-summary-card small{display:block;color:var(--muted);font-size:10px;font-weight:650}
+.monthly-summary-card strong{display:block;font-size:18px;margin-top:2px;font-variant-numeric:tabular-nums}
+.monthly-matrix-legend{display:flex;align-items:center;gap:7px;margin:8px 0;font-size:10px;color:var(--muted)}
+.monthly-legend-zero,.monthly-legend-active{display:inline-block;width:11px;height:11px;border-radius:2px;border:1px solid #d5d9df}
 .monthly-legend-zero{background:#ff1616;border-color:#e00000}
 .monthly-legend-active{background:#fff}
-.monthly-matrix-table-wrap{max-height:650px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
-.monthly-matrix-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:11px}
-.monthly-matrix-table th,.monthly-matrix-table td{padding:8px 7px;text-align:center;border-right:1px solid #20242b;border-bottom:1px solid #20242b;white-space:nowrap;font-variant-numeric:tabular-nums}
+.monthly-matrix-table-wrap{height:430px;max-height:430px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;background:#fff;scrollbar-gutter:stable both-edges;scrollbar-width:auto}
+.monthly-matrix-table-wrap::-webkit-scrollbar{width:12px;height:12px}
+.monthly-matrix-table-wrap::-webkit-scrollbar-thumb{background:#aeb5bf;border:3px solid #f1f3f5;border-radius:10px}
+.monthly-matrix-table-wrap::-webkit-scrollbar-track{background:#f1f3f5}
+.monthly-matrix-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:10px}
+.monthly-matrix-table th,.monthly-matrix-table td{padding:5px 5px;text-align:center;border-right:1px solid #20242b;border-bottom:1px solid #20242b;white-space:nowrap;font-variant-numeric:tabular-nums}
 .monthly-matrix-table thead th{position:sticky;z-index:4;color:#fff;background:#079b9b;font-weight:750}
-.monthly-matrix-table thead .matrix-total-row th{top:0;height:34px;background:#fff;color:#20242b;font-size:12px}
-.monthly-matrix-table thead .matrix-week-row th{top:34px;height:28px;background:#fff;color:#20242b;font-weight:500;font-size:10px}
-.monthly-matrix-table thead .matrix-date-row th{top:62px;height:34px;background:#079b9b;color:#fff}
-.monthly-matrix-table thead th:first-child{min-width:245px;text-align:left}
-.monthly-matrix-table thead th:nth-child(2){min-width:88px}
+.monthly-matrix-table thead .matrix-total-row th{top:0;height:28px;background:#fff;color:#20242b;font-size:11px}
+.monthly-matrix-table thead .matrix-week-row th{top:28px;height:24px;background:#fff;color:#20242b;font-weight:500;font-size:9px}
+.monthly-matrix-table thead .matrix-date-row th{top:52px;height:29px;background:#079b9b;color:#fff}
+.monthly-matrix-table thead th:first-child{min-width:205px;text-align:left}
+.monthly-matrix-table thead th:nth-child(2){min-width:70px}
 .monthly-matrix-table thead .matrix-total-row th:first-child,.monthly-matrix-table thead .matrix-week-row th:first-child{background:#fff;color:#20242b}
-.monthly-matrix-table tbody td{background:#fff;color:#20242b;min-width:43px}
-.monthly-matrix-table tbody td.matrix-polo{text-align:left;min-width:245px;font-weight:650}
-.monthly-matrix-table tbody td.matrix-month-total{font-weight:800;background:#f3f4f6;min-width:88px}
+.monthly-matrix-table tbody td{background:#fff;color:#20242b;min-width:34px}
+.monthly-matrix-table tbody td.matrix-polo{text-align:left;min-width:205px;font-weight:650}
+.monthly-matrix-table tbody td.matrix-month-total{font-weight:800;background:#f3f4f6;min-width:70px}
 .monthly-matrix-table tbody td.matrix-zero{background:#ff1616;color:#fff;font-weight:800}
 .monthly-matrix-table tbody td.matrix-positive{background:#fff;color:#20242b;font-weight:650}
 .monthly-matrix-table tbody tr:hover td:not(.matrix-zero){background:#fff8db}
 .monthly-matrix-table tbody tr:hover td.matrix-zero{background:#ef0000}
-@media(max-width:700px){.monthly-matrix-summary{grid-template-columns:1fr 1fr}.monthly-matrix-controls{display:grid;grid-template-columns:1fr 1fr}.monthly-matrix-controls label,.monthly-matrix-controls select{min-width:0;width:100%}.monthly-matrix-table thead th:first-child,.monthly-matrix-table tbody td.matrix-polo{min-width:180px}}
-@media(max-width:430px){.monthly-matrix-summary{grid-template-columns:1fr}}
+@media(max-width:700px){.monthly-matrix-summary{grid-template-columns:1fr 1fr}.monthly-matrix-controls{display:grid;grid-template-columns:1fr 1fr}.monthly-matrix-controls label,.monthly-matrix-controls select{min-width:0;width:100%}.monthly-matrix-export{grid-column:1/-1;width:100%;margin-left:0}.monthly-matrix-table thead th:first-child,.monthly-matrix-table tbody td.matrix-polo{min-width:165px}}
+@media(max-width:430px){.monthly-matrix-summary{grid-template-columns:1fr 1fr}}
 </style>
 
 </head>
@@ -459,6 +464,7 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
   <label>Mês
    <select id="monthlyMatrixMonth"></select>
   </label>
+  <button type="button" class="monthly-matrix-export" id="monthlyMatrixExport">⬇ Exportar para Excel</button>
  </div>
  <div class="monthly-matrix-summary" id="monthlyMatrixSummary"></div>
  <div class="monthly-matrix-legend"><span class="monthly-legend-zero"></span> Dia sem matrícula <span class="monthly-legend-active"></span> Dia com matrícula</div>
@@ -534,6 +540,23 @@ document.addEventListener('DOMContentLoaded',function(){
   }).join('')||'<tr><td colspan="'+(dates.length+2)+'">Nenhum polo encontrado.</td></tr>';
   status.textContent='Período: '+monthLabel(month)+' | '+matrix.length+' polos | Ordenação: maior total de matrículas no mês para menor. A última competência parcial exibe somente até o último dia com dados na extração.';
  };
+ const exportButton=document.getElementById('monthlyMatrixExport');
+ if(exportButton)exportButton.addEventListener('click',()=>{
+  if(!window.XLSX||!XLSX.utils||typeof XLSX.utils.table_to_sheet!=='function'){
+   alert('Não foi possível carregar o recurso de Excel. Atualize a página e tente novamente.');
+   return;
+  }
+  const month=monthEl.value,op=operationEl.value;
+  if(!month){alert('Selecione um mês antes de exportar.');return;}
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.table_to_sheet(table,{raw:true});
+  const dayCount=Math.max(0,table.querySelectorAll('thead tr:last-child th').length-2);
+  ws['!cols']=[{wch:36},{wch:12},...Array.from({length:dayCount},()=>({wch:9}))];
+  XLSX.utils.book_append_sheet(wb,ws,'Matrículas por polo');
+  wb.Props={Title:'Evolução Mensal de Matrículas por Polo',Subject:'Matrículas diárias por polo',Author:'UNIASSELVI'};
+  const slug=op==='Todas'?'Todas_as_operacoes':op.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'_');
+  XLSX.writeFile(wb,'Evolucao_Matriculas_'+slug+'_'+month+'.xlsx',{compression:true});
+ });
  operationEl.addEventListener('change',render);
  monthEl.addEventListener('change',render);
  render();
