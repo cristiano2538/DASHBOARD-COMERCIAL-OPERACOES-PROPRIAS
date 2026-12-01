@@ -681,7 +681,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <div><h2>Análise comparativa por período</h2>
    <p class="period-intro">Defina as datas do período inicial e do período final. O detalhamento abaixo compara inscritos, matrículas e pagamentos, mostrando a diferença absoluta e a variação percentual.</p>
   </div>
-  <button type="button" class="export-btn" id="exportPeriodExcel">⬇ Exportar comparação para Excel</button>
+
  </div>
  <div class="period-range-grid">
   <div class="period-range-card">
@@ -707,7 +707,7 @@ document.addEventListener('DOMContentLoaded',function(){
  </div>
  <p class="period-message" id="periodMessage" aria-live="polite"></p>
  <div class="period-table-wrap">
-  <h3>Detalhamento comparativo</h3>
+  <div class="period-detail-heading" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Detalhamento comparativo</h3><button type="button" class="export-btn export-btn-primary" id="exportPeriodExcel">⬇ Exportar para o Excel</button></div>
   <table id="periodCompareTable">
    <thead><tr><th>Indicador</th><th>Período inicial</th><th>Período final</th><th>Diferença</th><th>Variação (%)</th></tr></thead>
    <tbody><tr><td colspan="5">Selecione os períodos e aplique a análise.</td></tr></tbody>
