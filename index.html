@@ -1213,7 +1213,7 @@ document.addEventListener('DOMContentLoaded', function(){
    XLSX.utils.book_append_sheet(wb,ws,name);
   });
   wb.Props={Title:'Análise comparativa por período',Subject:'Comparativo de inscritos, matrículas e pagamentos por polo',Author:'UNIASSELVI'};
-  XLSX.writeFile(wb,'Detalhamento_Comparativo_'+iStart+'_'+iEnd+'_vs_'+fStart+'_'+fEnd+'.xlsx',{compression:true});
+  XLSX.writeFile(wb,'Detalhamento_Comparativo_'+initialStartEl.value+'_'+initialEndEl.value+'_vs_'+finalStartEl.value+'_'+finalEndEl.value+'.xlsx',{compression:true});
  });
 })();
 </script>
