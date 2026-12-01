@@ -366,16 +366,7 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
 <button id="themeToggle" class="theme-toggle" type="button" aria-label="Ativar tema escuro" aria-pressed="false"><span class="theme-icon" aria-hidden="true">🌙</span><span class="theme-label">Tela escura</span></button>
 </header>
 <main>
-<section class="excel-export-panel" aria-label="Exportação de dados para Excel">
- <div class="excel-export-heading"><strong>EXPORTAR DADOS PARA EXCEL</strong><span>Escolha o conteúdo que deseja baixar</span></div>
- <div class="excel-export-buttons">
-  <button type="button" class="export-btn export-btn-primary" id="exportAllExcel">⬇ Excel completo — 14 abas</button>
-  <button type="button" class="export-btn" id="exportIndicatorsExcel">Indicadores por polo</button>
-  <button type="button" class="export-btn" id="exportDailyExcel">Acompanhamento diário</button>
-  <button type="button" class="export-btn" id="exportYoyExcel">Comparativo YOY</button>
- </div>
- <div class="excel-export-footnote">As exportações específicas respeitam os filtros e a data selecionada em cada quadro.</div>
-</section>
+
 <section class="black-entry-strip" aria-label="Acompanhamento da campanha Black November">
  <div class="black-entry-copy"><div class="black-entry-title">CORRIDA DE MATRÍCULAS · BLACK NOVEMBER</div><div class="black-entry-sub">25 a 30/11/2026 · Competição entre os polos próprios</div></div>
  <button type="button" class="black-open-btn" id="openBlackDashboard" aria-controls="blackDashboard" aria-expanded="false">🏁 Acompanhamento Black Polos</button>
@@ -684,6 +675,16 @@ document.addEventListener('DOMContentLoaded',function(){
 <p id="yoyNote" style="font-size:11px;color:var(--muted);margin:12px 0 0"></p>
 </section>
 
+<section class="excel-export-panel" aria-label="Exportação de dados para Excel">
+ <div class="excel-export-heading"><strong>EXPORTAR DADOS PARA EXCEL</strong><span>Escolha o conteúdo que deseja baixar</span></div>
+ <div class="excel-export-buttons">
+  <button type="button" class="export-btn export-btn-primary" id="exportAllExcel">⬇ Excel completo — 14 abas</button>
+  <button type="button" class="export-btn" id="exportIndicatorsExcel">Indicadores por polo</button>
+  <button type="button" class="export-btn" id="exportDailyExcel">Acompanhamento diário</button>
+  <button type="button" class="export-btn" id="exportYoyExcel">Comparativo YOY</button>
+ </div>
+ <div class="excel-export-footnote">As exportações específicas respeitam os filtros e a data selecionada em cada quadro.</div>
+</section>
 <section class="panel period-panel" id="periodAnalysis" style="margin-top:18px">
  <div class="period-heading">
   <div><h2>Análise comparativa por período</h2>
