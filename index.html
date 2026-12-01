@@ -5,7 +5,7 @@
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>UNIASSELVI | Dashboard Comercial | Operações Próprias | Edital 2027/1</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <style>
 :root{--yellow:#f2c400;--ink:#20242b;--muted:#69717d;--line:#e7e9ed;--bg:#f5f6f8;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
@@ -552,6 +552,26 @@ document.addEventListener('DOMContentLoaded',function(){
   const ws=XLSX.utils.table_to_sheet(table,{raw:true});
   const dayCount=Math.max(0,table.querySelectorAll('thead tr:last-child th').length-2);
   ws['!cols']=[{wch:36},{wch:12},...Array.from({length:dayCount},()=>({wch:9}))];
+  // Reproduz no Excel o destaque vermelho dos dias sem matrícula exibido na matriz.
+  const zeroStyle={
+   fill:{patternType:'solid',fgColor:{rgb:'FFFF1616'}},
+   font:{color:{rgb:'FFFFFFFF'},bold:true},
+   alignment:{horizontal:'center',vertical:'center'},
+   border:{
+    top:{style:'thin',color:{rgb:'FF20242B'}},
+    bottom:{style:'thin',color:{rgb:'FF20242B'}},
+    left:{style:'thin',color:{rgb:'FF20242B'}},
+    right:{style:'thin',color:{rgb:'FF20242B'}}
+   }
+  };
+  table.querySelectorAll('tbody tr').forEach((row,rowIndex)=>{
+   Array.from(row.cells).forEach((cell,columnIndex)=>{
+    if(!cell.classList.contains('matrix-zero'))return;
+    const address=XLSX.utils.encode_cell({r:3+rowIndex,c:columnIndex});
+    const target=ws[address]||(ws[address]={});
+    target.v=0;target.t='n';target.s=zeroStyle;
+   });
+  });
   XLSX.utils.book_append_sheet(wb,ws,'Matrículas por polo');
   wb.Props={Title:'Evolução Mensal de Matrículas por Polo',Subject:'Matrículas diárias por polo',Author:'UNIASSELVI'};
   const slug=op==='Operação Própria I'?'Op_1':op==='Operação Própria II'?'Op_2':'Todas_as_operacoes';
