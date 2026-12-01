@@ -1132,13 +1132,29 @@ document.addEventListener('DOMContentLoaded', function(){
   const poloCount=selectedPoloSet().length;
   $('periodMessage').className='period-message';
   $('periodMessage').textContent='Inicial: '+br(iStart)+' a '+br(iEnd)+' • Final: '+br(fStart)+' a '+br(fEnd)+' • '+poloCount+' polo(s) no recorte';
-  const dailyFor=(start,end,label)=>{
-   const out=[];
-   for(let date=start;date<=end;date=addDays(date,1)){
-    const t=totalsFor(filterRows(date,date));
-    out.push({Período:label,Data:date,Operação:opEl.value,Polo:poloEl.value,Estado:ufEl.value,Inscritos:t.Inscritos,Matrículas:t.Matrículas,Pagamentos:t.Pagamentos});
-   }
+  const selectedPolos=selectedPoloSet();
+  const totalsForPolo=(p,start,end)=>totalsFor(rows.filter(r=>r.Operação===p.Operação&&r.Polo===p.Polo&&r.Data>=start&&r.Data<=end));
+  const comparisonByPolo=selectedPolos.map(p=>{
+   const initial=totalsForPolo(p,iStart,iEnd),final=totalsForPolo(p,fStart,fEnd);
+   const out={Operação:p.Operação,Estado:stateOf(p.Polo),Polo:p.Polo};
+   [['Inscritos','Inscritos'],['Matrículas','Matrículas'],['Pagamentos','Pagamentos']].forEach(([label,key])=>{
+    const c=compareMetric(initial[key],final[key]);
+    out[label+' — período inicial']=initial[key];
+    out[label+' — período final']=final[key];
+    out['Diferença — '+label]=c.difference;
+    out['Variação — '+label+' (%)']=c.variation===null?'Base inicial zero':c.variation;
+   });
    return out;
+  });
+  const dailyFor=(start,end,label)=>{
+   const map=new Map();
+   filterRows(start,end).forEach(r=>{
+    const key=[r.Data,r.Operação,r.Polo].join('\\u0001');
+    if(!map.has(key))map.set(key,{Período:label,Data:r.Data,Operação:r.Operação,Estado:stateOf(r.Polo),Polo:r.Polo,Inscritos:0,Matrículas:0,Pagamentos:0});
+    const row=map.get(key);
+    if(Object.prototype.hasOwnProperty.call(row,r.Indicador))row[r.Indicador]+=Number(r.Quantidade||0);
+   });
+   return [...map.values()].sort((a,b)=>a.Data.localeCompare(b.Data)||a.Operação.localeCompare(b.Operação)||a.Polo.localeCompare(b.Polo,'pt-BR'));
   };
   const daily=[
    ...dailyFor(iStart,iEnd,'Período inicial'),
@@ -1149,13 +1165,14 @@ document.addEventListener('DOMContentLoaded', function(){
    {Campo:'Data final — período inicial',Valor:iEnd},
    {Campo:'Data inicial — período final',Valor:fStart},
    {Campo:'Data final — período final',Valor:fEnd},
-   {Campo:'Operação',Valor:opEl.value},
-   {Campo:'Polo',Valor:poloEl.value},
-   {Campo:'Estado',Valor:ufEl.value},
-   ...indicators.map(indicator=>({Campo:indicator+' — período inicial',Valor:initialTotals[indicator]})),
-   ...indicators.map(indicator=>({Campo:indicator+' — período final',Valor:finalTotals[indicator]}))
+   {Campo:'Operação selecionada',Valor:opEl.value},
+   {Campo:'Polo selecionado',Valor:poloEl.value},
+   {Campo:'Estado selecionado',Valor:ufEl.value},
+   {Campo:'Quantidade de polos no recorte',Valor:selectedPolos.length},
+   ...comparison.map(row=>({Campo:row.Indicador+' — período inicial',Valor:row['Período inicial']})),
+   ...comparison.map(row=>({Campo:row.Indicador+' — período final',Valor:row['Período final']}))
   ];
-  lastExport={summary,comparison,daily};
+  lastExport={summary,comparison,daily,comparisonByPolo};
   return lastExport;
  }
  function render(){const data=compute();if(data)window.getPeriodAnalysisExportData=()=>data;}
@@ -1170,12 +1187,33 @@ document.addEventListener('DOMContentLoaded', function(){
   if(!window.XLSX){alert('Não foi possível carregar o recurso de Excel. Atualize a página e tente novamente.');return;}
   const wb=XLSX.utils.book_new();
   const sheets=[
-   ['Resumo dos períodos',data.summary],
-   ['Comparação',data.comparison],
-   ['Detalhamento diário',data.daily]
+   ['Resumo comparativo',data.comparison],
+   ['Comparativo por polo',data.comparisonByPolo],
+   ['Movimento diário por polo',data.daily],
+   ['Filtros e períodos',data.summary]
   ];
-  sheets.forEach(([name,values])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(values),name));
-  XLSX.writeFile(wb,'Comparacao_entre_periodos_'+new Date().toISOString().slice(0,10)+'.xlsx',{compression:true});
+  sheets.forEach(([name,values])=>{
+   const ws=XLSX.utils.json_to_sheet(values||[]);
+   const ref=ws['!ref']||'A1:A1';
+   const range=XLSX.utils.decode_range(ref);
+   ws['!cols']=[];
+   for(let c=range.s.c;c<=range.e.c;c++){
+    let max=14;
+    for(let rr=range.s.r;rr<=Math.min(range.e.r,120);rr++){
+     const cell=ws[XLSX.utils.encode_cell({r:rr,c})];
+     if(cell)max=Math.max(max,String(cell.v??'').length+2);
+    }
+    ws['!cols'].push({wch:Math.min(38,max)});
+   }
+   for(let c=range.s.c;c<=range.e.c;c++){
+    const cell=ws[XLSX.utils.encode_cell({r:0,c})];
+    if(cell)cell.s={fill:{fgColor:{rgb:'F2C400'}},font:{bold:true,color:{rgb:'20242B'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:{bottom:{style:'thin',color:{rgb:'D6AE00'}}}};
+   }
+   ws['!autofilter']={ref};
+   XLSX.utils.book_append_sheet(wb,ws,name);
+  });
+  wb.Props={Title:'Análise comparativa por período',Subject:'Comparativo de inscritos, matrículas e pagamentos por polo',Author:'UNIASSELVI'};
+  XLSX.writeFile(wb,'Detalhamento_Comparativo_'+iStart+'_'+iEnd+'_vs_'+fStart+'_'+fEnd+'.xlsx',{compression:true});
  });
 })();
 </script>
