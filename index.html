@@ -420,6 +420,7 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
  <label>Data final<input type="date" id="topPeriodEnd" aria-label="Data final"/></label>
 </div>
 </div>
+<div class="diagnostic-launch-row"><button id="openPoloDiagnosis" class="diagnostic-launch">📊 Diagnóstico Comercial do Polo</button><span>Gere uma análise completa do polo selecionado, com gráficos, SWOT e plano de recuperação de GAP.</span></div>
 <section class="cards">
 <div class="card"><div class="klabel">Inscritos</div><div class="kvalue" id="kIns">—</div><div class="goal-meta" id="kInsGoal">Meta: — · Atingimento: — · GAP: —</div><div class="yoy-delta" id="kInsYOYDiff" style="display:none"></div></div>
 <div class="card"><div class="klabel">Matrículas</div><div class="kvalue" id="kMat">—</div><div class="goal-meta" id="kMatGoal">Meta: — · Atingimento: — · GAP: —</div><div class="yoy-delta" id="kMatYOYDiff" style="display:none"></div></div>
@@ -722,6 +723,22 @@ document.addEventListener('DOMContentLoaded',function(){
  </div>
  <p class="period-footnote">A diferença corresponde ao período final menos o período inicial. A variação percentual é calculada sobre o período inicial; quando a base inicial for zero, o percentual não se aplica. Datas disponíveis na base: 01/11/2026 a 01/12/2026. Pagamentos registrados até 30/11/2026.</p>
 </section>
+
+
+<section id="poloDiagnosis" class="polo-diagnostic" hidden>
+ <div class="diagnostic-header"><div><span class="diagnostic-eyebrow">INTELIGÊNCIA COMERCIAL · DIAGNÓSTICO 360°</span><h2 id="diagTitle">Diagnóstico do Polo</h2><p id="diagSubtitle"></p></div><div class="diagnostic-head-actions"><button id="diagRefresh" class="diagnostic-secondary">Atualizar análise</button><button id="closePoloDiagnosis" class="diagnostic-close">✕ Fechar</button></div></div>
+ <div class="diagnostic-kpis" id="diagKpis"></div>
+ <div class="diagnostic-chart-grid"><article class="diagnostic-card"><h3>Funil comercial</h3><div class="diag-chart"><canvas id="diagFunnel"></canvas></div></article><article class="diagnostic-card"><h3>Evolução diária do polo</h3><div class="diag-chart"><canvas id="diagDaily"></canvas></div></article></div>
+ <div class="diagnostic-section"><h3>Diagnóstico executivo</h3><div id="diagExecutive" class="diagnostic-executive"></div></div>
+ <div class="diagnostic-section"><h3>Análise SWOT</h3><div class="diagnostic-swot" id="diagSwot"></div></div>
+ <div class="diagnostic-section"><h3>Plano de ação para recuperação</h3><div id="diagActionPlan"></div></div>
+ <p class="diagnostic-footnote">Análise baseada nos dados disponíveis no dashboard e no período selecionado. Metas são comparadas com o realizado do período; recomendações são geradas automaticamente e devem ser validadas pela liderança do polo.</p>
+</section>
+<style>
+.diagnostic-launch-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}.diagnostic-launch{background:#20242b;color:#fff;border:0;border-left:5px solid #f2c400;border-radius:9px;padding:12px 17px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px #20242b1a}.diagnostic-launch:hover{background:#343a40}.diagnostic-launch-row span{font-size:12px;color:#69717d}
+.polo-diagnostic{margin:18px 0 24px;background:#fff;border:1px solid #dfe3e9;border-radius:16px;padding:22px;box-shadow:0 8px 24px #1822300d}.diagnostic-header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}.diagnostic-eyebrow{font-size:10px;font-weight:850;letter-spacing:1.2px;color:#8b7400}.diagnostic-header h2{margin:5px 0;font-size:23px}.diagnostic-header p{margin:0;color:#69717d;font-size:12px}.diagnostic-head-actions{display:flex;gap:8px}.diagnostic-secondary,.diagnostic-close{border:1px solid #d9dde3;background:#fff;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer}.diagnostic-close{background:#20242b;color:#fff}.diagnostic-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}.diag-kpi{background:#f7f8fa;border:1px solid #e8ebef;border-radius:10px;padding:12px}.diag-kpi label{font-size:11px;color:#69717d}.diag-kpi strong{display:block;font-size:22px;margin:4px 0}.diag-kpi small{font-size:11px;color:#69717d}.diag-positive{color:#138044}.diag-negative{color:#c62828}.diagnostic-chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.diagnostic-card,.diagnostic-section{background:#fff;border:1px solid #e8ebef;border-radius:12px;padding:15px;margin-bottom:14px}.diagnostic-card h3,.diagnostic-section h3{margin:0 0 12px;font-size:15px}.diag-chart{height:260px;position:relative}.diagnostic-executive{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.diag-insight{border-left:4px solid #f2c400;background:#f8f9fa;padding:12px;border-radius:8px;font-size:13px;line-height:1.5}.diagnostic-swot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.diag-swot-cell{border-radius:10px;padding:13px;min-height:120px}.diag-swot-cell h4{margin:0 0 8px;font-size:13px}.diag-swot-cell ul{margin:0;padding-left:18px;font-size:12px;line-height:1.5}.diag-swot-cell li+li{margin-top:5px}.diag-swot-s{background:#eef7f0}.diag-swot-w{background:#fff1f0}.diag-swot-o{background:#eef5fc}.diag-swot-t{background:#fff7e8}.diag-action-table{width:100%;border-collapse:collapse;min-width:720px}.diag-action-table th,.diag-action-table td{padding:10px;border-bottom:1px solid #eceff2;text-align:left;white-space:normal;font-size:12px}.diag-action-table th{background:#f7f8fa;color:#4b5563}.diag-priority{font-weight:800;color:#b42318}.diagnostic-footnote{font-size:11px;color:#69717d;line-height:1.5;margin:8px 0 0}
+@media(max-width:1000px){.diagnostic-kpis{grid-template-columns:repeat(3,1fr)}}@media(max-width:700px){.diagnostic-chart-grid,.diagnostic-executive,.diagnostic-swot{grid-template-columns:1fr}.diagnostic-kpis{grid-template-columns:repeat(2,1fr)}.polo-diagnostic{padding:14px}.diagnostic-head-actions{width:100%}.diagnostic-head-actions button{flex:1}}
+</style>
 
 </main>
 <script>
@@ -1571,4 +1588,74 @@ document.addEventListener('DOMContentLoaded', function(){
  update();
 })();
 </script>
+
+<script id="polo-diagnostic-script">
+(function(){
+ const launch=document.getElementById('openPoloDiagnosis'),panel=document.getElementById('poloDiagnosis'),close=document.getElementById('closePoloDiagnosis'),refresh=document.getElementById('diagRefresh');
+ let funnelChart=null,dailyChart=null;
+ const fmt=n=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
+ const pct=n=>Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+ const daily=DATA.daily||[];
+ function makeActionTable(actions){return '<div class="tablewrap"><table class="diag-action-table"><thead><tr><th>Prioridade</th><th>Ação</th><th>Como executar</th><th>Prazo</th><th>Indicador de sucesso</th></tr></thead><tbody>'+actions.map((a,i)=>'<tr><td class="diag-priority">'+(i+1)+'</td><td><b>'+a.title+'</b></td><td>'+a.detail+'</td><td>'+a.deadline+'</td><td>'+a.metric+'</td></tr>').join('')+'</tbody></table></div>'}
+ function analyze(){
+  const selected=document.getElementById('polo').value,op=document.getElementById('op').value,uf=document.getElementById('uf').value;
+  const start=document.getElementById('topPeriodStart').value,end=document.getElementById('topPeriodEnd').value;
+  let polo=DATA.polo.find(p=>p.Polo===selected);
+  if(!polo||selected==='Todos'){
+   const candidates=DATA.polo.filter(p=>(op==='Todas'||p.Operação===op)&&(uf==='Todos'||String(p.Polo).includes('/'+uf))&&p.Polo===selected);
+   polo=candidates[0]||DATA.polo.find(p=>(op==='Todas'||p.Operação===op)&&(uf==='Todos'||String(p.Polo).includes('/'+uf)));
+  }
+  if(!polo){document.getElementById('diagTitle').textContent='Selecione um polo';return;}
+  const rows=daily.filter(r=>r.Polo===polo.Polo&&r.Operação===polo.Operação&&(!start||r.Data>=start)&&(!end||r.Data<=end));
+  const m={Inscritos:0,'Matrículas':0,'Pagamentos':0};rows.forEach(r=>{if(m[r.Indicador]!==undefined)m[r.Indicador]+=Number(r.Quantidade||0)});
+  // Fallback to current base totals if selected date range has no rows.
+  if(!rows.length){m.Inscritos=Number(polo.Inscritos||0);m['Matrículas']=Number(polo.Matrículas||0);m.Pagamentos=Number(polo.Pagamentos||0)}
+  const metas={Inscritos:Number(polo.MetaInscritos||0),'Matrículas':Number(polo.MetaMatriculas||0),Pagamentos:Number(polo.MetaPagamentos||0)};
+  const conv1=m.Inscritos?m['Matrículas']/m.Inscritos*100:0,conv2=m['Matrículas']?m.Pagamentos/m['Matrículas']*100:0;
+  const gap={Inscritos:metas.Inscritos-m.Inscritos,'Matrículas':metas['Matrículas']-m['Matrículas'],Pagamentos:metas.Pagamentos-m.Pagamentos};
+  const att={Inscritos:metas.Inscritos?m.Inscritos/metas.Inscritos*100:0,'Matrículas':metas['Matrículas']?m['Matrículas']/metas['Matrículas']*100:0,Pagamentos:metas.Pagamentos?m.Pagamentos/metas.Pagamentos*100:0};
+  const gapMat=Math.max(0,gap['Matrículas']),gapPag=Math.max(0,gap.Pagamentos);
+  document.getElementById('diagTitle').textContent=polo.Polo;
+  document.getElementById('diagSubtitle').textContent=polo.Operação+' · '+(start||'início da base')+' a '+(end||'última data disponível');
+  document.getElementById('diagKpis').innerHTML=[
+   ['Inscritos',m.Inscritos,'Meta '+fmt(metas.Inscritos)+' · '+pct(att.Inscritos)],
+   ['Matrículas',m['Matrículas'],'Meta '+fmt(metas['Matrículas'])+' · '+pct(att['Matrículas'])],
+   ['Pagamentos',m.Pagamentos,'Meta '+fmt(metas.Pagamentos)+' · '+pct(att.Pagamentos)],
+   ['Conv. Inscritos → Matrículas',pct(conv1),'Referência: volume de inscritos'],
+   ['Conv. Matrículas → Pagamentos',pct(conv2),'Conversão financeira']
+  ].map(x=>'<div class="diag-kpi"><label>'+x[0]+'</label><strong>'+x[1]+'</strong><small>'+x[2]+'</small></div>').join('');
+  if(funnelChart)funnelChart.destroy();if(dailyChart)dailyChart.destroy();
+  if(typeof Chart!=='undefined'){
+   funnelChart=new Chart(document.getElementById('diagFunnel'),{type:'bar',data:{labels:['Inscritos','Matrículas','Pagamentos'],datasets:[{label:'Realizado',data:[m.Inscritos,m['Matrículas'],m.Pagamentos],backgroundColor:['#f2c400','#737b87','#20242b'],borderRadius:5},{label:'Meta',data:[metas.Inscritos,metas['Matrículas'],metas.Pagamentos],backgroundColor:'#dfe3e8',borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true}}}});
+   const dailyM=new Map();rows.filter(r=>r.Indicador==='Matrículas').forEach(r=>dailyM.set(r.Data,(dailyM.get(r.Data)||0)+Number(r.Quantidade||0)));
+   const ds=[...dailyM.keys()].sort();dailyChart=new Chart(document.getElementById('diagDaily'),{type:'line',data:{labels:ds.map(d=>d.slice(8,10)+'/'+d.slice(5,7)),datasets:[{label:'Matrículas/dia',data:ds.map(d=>dailyM.get(d)),borderColor:'#f2c400',backgroundColor:'#f2c400',tension:.25,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+  }
+  const insights=[];
+  insights.push(gap['Matrículas']>0?'O polo apresenta GAP de '+fmt(gap['Matrículas'])+' matrículas para a meta no recorte.':'Meta de matrículas atingida ou superada no recorte.');
+  insights.push(conv1<25?'Conversão Inscritos → Matrículas abaixo de 25%: foco em velocidade de atendimento, qualificação e follow-up.':conv1>=40?'Conversão de inscritos em matrículas forte (≥40%): potencial para ampliar volumetria de leads.':'Conversão Inscritos → Matrículas em faixa intermediária: oportunidade de melhorar cadência de contato.');
+  insights.push(m['Matrículas']>0&&conv2<5?'Conversão Matrículas → Pagamentos muito baixa: atuar imediatamente na efetivação financeira e orientação de boleto.':conv2>=15?'Conversão financeira positiva: replicar processo e reforçar fechamento.':'Acompanhar a conversão financeira das matrículas e reduzir pendências.');
+  insights.push(m.Inscritos===0?'Sem inscritos no período: ativar divulgação e captação local imediatamente.':'Volume de inscritos: '+fmt(m.Inscritos)+'; trabalhar a base existente antes de depender apenas de novos leads.');
+  document.getElementById('diagExecutive').innerHTML=insights.map(x=>'<div class="diag-insight">'+x+'</div>').join('');
+  const strengths=[m.Inscritos>0?'Base ativa de '+fmt(m.Inscritos)+' inscritos para trabalhar.':'Existe potencial para construir uma base de captação local.',conv1>=35?'Conversão de captação acima de 35%.':'Há oportunidade de desenvolver processo comercial e atendimento.',m['Matrículas']>0?'Já existe produção de matrículas no período.':'Dados de produção ajudam a estabelecer uma linha de base após ativação.'];
+  const weaknesses=[gap['Matrículas']>0?'GAP de matrículas: '+fmt(gap['Matrículas'])+'.':'Meta de matrículas alcançada no recorte.',conv1<25?'Conversão de inscritos em matrículas abaixo de 25%.':'A conversão pode ser acompanhada diariamente.',conv2<5?'Conversão matrícula → pagamento abaixo de 5%.':'Pendências financeiras precisam de monitoramento contínuo.'];
+  const opportunities=[m.Inscritos>m['Matrículas']?'Recontatar inscritos ainda não matriculados, priorizando leads recentes e quentes.':'Ampliar captação e campanhas locais para alimentar o funil.',gapMat>0?'Mutirão diário para recuperar '+fmt(gapMat)+' matrículas do GAP.':'Replicar boas práticas e gerar volume adicional.',gapPag>0?'Ação de efetivação: boleto, Pix, orientação de pagamento e acompanhamento individual.':'Escalar a efetivação financeira com acompanhamento.'];
+  const threats=['Perda de leads por demora no atendimento ou ausência de tentativas múltiplas.','Concorrência local e objeções de preço/tempo podem reduzir conversão.','GAP acumulado pode exigir aceleração comercial e rotina diária de acompanhamento.'];
+  const swot=[['FORÇAS','diag-swot-s',strengths],['FRAQUEZAS','diag-swot-w',weaknesses],['OPORTUNIDADES','diag-swot-o',opportunities],['AMEAÇAS','diag-swot-t',threats]];
+  document.getElementById('diagSwot').innerHTML=swot.map(x=>'<div class="diag-swot-cell '+x[1]+'"><h4>'+x[0]+'</h4><ul>'+x[2].map(t=>'<li>'+t+'</li>').join('')+'</ul></div>').join('');
+  const actions=[];
+  if(gap['Matrículas']>0)actions.push({title:'Mutirão de recuperação do GAP',detail:'Listar inscritos não matriculados, priorizar os leads com maior intenção e realizar contato ativo em múltiplos canais; registrar objeção e próximo passo.',deadline:'Hoje e diariamente',metric:'Reduzir GAP de matrículas; '+fmt(gap['Matrículas'])+' para recuperar'});
+  if(conv1<30)actions.push({title:'Aumentar conversão do funil',detail:'Adotar SLA de primeiro contato, 3 tentativas no dia em horários diferentes, script de objeções e acompanhamento individual da carteira.',deadline:'Próximas 24–48h',metric:'Elevar conversão I→M para ≥30%'});
+  if(gap.Pagamentos>0||conv2<10)actions.push({title:'Efetivação financeira das matrículas',detail:'Mapear matrículas sem pagamento, enviar instruções de boleto/Pix, confirmar dúvidas e fazer follow-up até a baixa; validar casos com falha sistêmica.',deadline:'Diário até regularização',metric:'Reduzir GAP de pagamentos; '+fmt(Math.max(0,gap.Pagamentos))+' pendentes da meta'});
+  if(m.Inscritos===0||att.Inscritos<20)actions.push({title:'Reforçar captação e ativação local',detail:'Divulgar ofertas e bolsas, mobilizar redes sociais e parceiros locais, promover abordagem presencial e alimentar a base com leads qualificados.',deadline:'Iniciar hoje',metric:'Recuperar volume de inscritos e gerar novas oportunidades'});
+  actions.push({title:'Ritual de gestão e prestação de contas',detail:'Realizar check-in no início e meio do dia; acompanhar inscritos, matrículas, pagamentos, conversões, GAP e lista de oportunidades prioritárias.',deadline:'2 checkpoints/dia',metric:'Plano atualizado, responsáveis definidos e evolução diária do GAP'});
+  document.getElementById('diagActionPlan').innerHTML=makeActionTable(actions);
+ }
+ launch.addEventListener('click',()=>{panel.hidden=false;analyze();panel.scrollIntoView({behavior:'smooth',block:'start'});});
+ close.addEventListener('click',()=>{panel.hidden=true;launch.focus();});
+ refresh.addEventListener('click',analyze);
+ ['polo','op','uf','topPeriodStart','topPeriodEnd'].forEach(id=>document.getElementById(id)?.addEventListener('change',()=>{if(!panel.hidden)analyze()}));
+})();
+</script>
+
 </body></html>
