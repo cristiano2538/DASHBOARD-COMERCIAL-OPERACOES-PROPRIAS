@@ -461,6 +461,9 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
     <option value="Todas">Todas as operações</option>
    </select>
   </label>
+  <label>Estado
+   <select id="monthlyMatrixState"><option value="Todos">Todos os estados</option></select>
+  </label>
   <label>Mês
    <select id="monthlyMatrixMonth"></select>
   </label>
@@ -478,12 +481,20 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
 <script>
 document.addEventListener('DOMContentLoaded',function(){
  const operationEl=document.getElementById('monthlyMatrixOperation');
+ const stateEl=document.getElementById('monthlyMatrixState');
  const monthEl=document.getElementById('monthlyMatrixMonth');
  const table=document.getElementById('monthlyMatrixTable');
  const summary=document.getElementById('monthlyMatrixSummary');
  const status=document.getElementById('monthlyMatrixStatus');
- if(!operationEl||!monthEl||!table)return;
+ if(!operationEl||!stateEl||!monthEl||!table)return;
  const rows=DATA.daily||[];
+ const stateOf=polo=>{const match=String(polo||'').match(/\/([A-Z]{2})(?=\s|$|-)/);return match?match[1]:'Não identificado';};
+ const refreshStates=()=>{
+  const selected=stateEl.value,op=operationEl.value;
+  const states=[...new Set(DATA.polo.filter(p=>op==='Todas'||p.Operação===op).map(p=>stateOf(p.Polo)))].filter(s=>s!=='Não identificado').sort();
+  stateEl.innerHTML='<option value="Todos">Todos os estados</option>'+states.map(s=>'<option value="'+s+'">'+s+'</option>').join('');
+  if(states.includes(selected))stateEl.value=selected;
+ };
  const months=[...new Set(rows.map(r=>String(r.Data||'').slice(0,7)).filter(m=>/^\d{4}-\d{2}$/.test(m)))].sort();
  const latestMonth=months[months.length-1]||'';
  const daysInMonth=(key)=>{const [y,m]=key.split('-').map(Number);return new Date(y,m,0).getDate();};
@@ -505,15 +516,15 @@ document.addEventListener('DOMContentLoaded',function(){
  const fmt=value=>Number(value||0).toLocaleString('pt-BR');
  const dateKey=(key,day)=>key+'-'+String(day).padStart(2,'0');
  const render=()=>{
-  const op=operationEl.value,month=monthEl.value;
+  const op=operationEl.value,uf=stateEl.value,month=monthEl.value;
   if(!month){table.querySelector('thead').innerHTML='';table.querySelector('tbody').innerHTML='<tr><td>Não há dados mensais disponíveis.</td></tr>';summary.innerHTML='';status.textContent='';return;}
   const latestMonthKey=months[months.length-1];
   const numberOfDays=month===latestMonthKey?Math.max(1,latestRecordedDay(month)):daysInMonth(month);
   const dates=Array.from({length:numberOfDays},(_,i)=>dateKey(month,i+1));
   const weekday=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long'});
-  const polos=DATA.polo.filter(p=>op==='Todas'||p.Operação===op);
+  const polos=DATA.polo.filter(p=>(op==='Todas'||p.Operação===op)&&(uf==='Todos'||stateOf(p.Polo)===uf));
   const lookup=new Map();
-  rows.filter(r=>r.Indicador==='Matrículas'&&String(r.Data||'').slice(0,7)===month&&(op==='Todas'||r.Operação===op)).forEach(r=>{
+  rows.filter(r=>r.Indicador==='Matrículas'&&String(r.Data||'').slice(0,7)===month&&(op==='Todas'||r.Operação===op)&&(uf==='Todos'||stateOf(r.Polo)===uf)).forEach(r=>{
    const key=r.Operação+'|'+r.Polo+'|'+String(r.Data).slice(0,10);
    lookup.set(key,(lookup.get(key)||0)+Number(r.Quantidade||0));
   });
@@ -538,7 +549,7 @@ document.addEventListener('DOMContentLoaded',function(){
    const values=p.values.map((v,i)=>'<td class="'+(v===0?'matrix-zero':'matrix-positive')+'" title="'+escapeHtml(p.Polo)+' — '+dates[i].split('-').reverse().join('/')+': '+fmt(v)+' matrícula(s)">'+(v===0?'0':fmt(v))+'</td>').join('');
    return '<tr><td class="matrix-polo" title="'+escapeHtml(p.Polo)+'">'+escapeHtml(p.Polo)+'</td><td class="matrix-month-total">'+fmt(p.total)+'</td>'+values+'</tr>';
   }).join('')||'<tr><td colspan="'+(dates.length+2)+'">Nenhum polo encontrado.</td></tr>';
-  status.textContent='Período: '+monthLabel(month)+' | '+matrix.length+' polos | Ordenação: maior total de matrículas no mês para menor. A última competência parcial exibe somente até o último dia com dados na extração.';
+  status.textContent='Período: '+monthLabel(month)+' | Operação: '+(op==='Todas'?'Todas':op)+' | Estado: '+(uf==='Todos'?'Todos':uf)+' | '+matrix.length+' polos | Ordenação: maior total de matrículas no mês para menor. A última competência parcial exibe somente até o último dia com dados na extração.';
  };
  const exportButton=document.getElementById('monthlyMatrixExport');
  if(exportButton)exportButton.addEventListener('click',()=>{
@@ -546,7 +557,7 @@ document.addEventListener('DOMContentLoaded',function(){
    alert('Não foi possível carregar o recurso de Excel. Atualize a página e tente novamente.');
    return;
   }
-  const month=monthEl.value,op=operationEl.value;
+  const month=monthEl.value,op=operationEl.value,uf=stateEl.value;
   if(!month){alert('Selecione um mês antes de exportar.');return;}
   const wb=XLSX.utils.book_new();
   const ws=XLSX.utils.table_to_sheet(table,{raw:true});
@@ -575,10 +586,13 @@ document.addEventListener('DOMContentLoaded',function(){
   XLSX.utils.book_append_sheet(wb,ws,'Matrículas por polo');
   wb.Props={Title:'Evolução Mensal de Matrículas por Polo',Subject:'Matrículas diárias por polo',Author:'UNIASSELVI'};
   const slug=op==='Operação Própria I'?'Op_1':op==='Operação Própria II'?'Op_2':'Todas_as_operacoes';
-  XLSX.writeFile(wb,'Evolucao_Matriculas_'+slug+'_'+month+'.xlsx',{compression:true});
+  const ufSlug=uf==='Todos'?'Todos_os_estados':uf;
+  XLSX.writeFile(wb,'Evolucao_Matriculas_'+slug+'_'+ufSlug+'_'+month+'.xlsx',{compression:true});
  });
- operationEl.addEventListener('change',render);
+ operationEl.addEventListener('change',()=>{refreshStates();render();});
+ stateEl.addEventListener('change',render);
  monthEl.addEventListener('change',render);
+ refreshStates();
  render();
 });
 </script>
