@@ -805,9 +805,10 @@ function render(){
  const metaMat=rows.reduce((s,r)=>s+Number(r.MetaMatriculas||0),0);
  const metaPag=rows.reduce((s,r)=>s+Number(r.MetaPagamentos||0),0);
  // Meta móvel 2027/1 — referência 10/12/2026, com atualização por operação, polo e estado.
- const metaMovelMap=new Map((window.DASHBOARD_META_MOVEL||[]).map(([nome,meta])=>[String(nome||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,''),Number(meta)||0]));
- const metaMovelRows=rows.filter(p=>metaMovelMap.has(String(p.Polo||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'')));
- const metaMovelTotal=metaMovelRows.reduce((s,p)=>s+(metaMovelMap.get(String(p.Polo||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,''))||0),0);
+ const metaMovelKey=nome=>Array.from(String(nome||'').normalize('NFD')).filter(ch=>{const code=ch.charCodeAt(0);return code<768||code>879;}).join('').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ const metaMovelMap=new Map((window.DASHBOARD_META_MOVEL||[]).map(([nome,meta])=>[metaMovelKey(nome),Number(meta)||0]));
+ const metaMovelRows=rows.filter(p=>metaMovelMap.has(metaMovelKey(p.Polo)));
+ const metaMovelTotal=metaMovelRows.reduce((s,p)=>s+(metaMovelMap.get(metaMovelKey(p.Polo))||0),0);
  const realizadoMovel=metaMovelRows.reduce((s,p)=>s+Number(p.Matrículas||0),0);
  const gapMovel=realizadoMovel-metaMovelTotal;
  const atingimentoMovel=metaMovelTotal?realizadoMovel/metaMovelTotal*100:0;
@@ -818,7 +819,8 @@ function render(){
  mobilePercentEl.style.color=gapMovel<0?'#c62828':gapMovel>0?'#16803c':'#20242b';
  mobileGapEl.style.color=gapMovel<0?'#c62828':gapMovel>0?'#16803c':'#20242b';
  el('kMovelGapLabel').textContent=metaMovelRows.length?(gapMovel<0?'Abaixo da meta':gapMovel>0?'Acima da meta':'Meta atingida'):'Meta não cadastrada neste recorte';
- el('kMovelCoverage').textContent=metaMovelRows.length?('Planilha 10/12/2026 · '+metaMovelRows.length+' polos com meta'):'Sem meta móvel na planilha para este recorte';
+ const polosSemMeta=rows.length-metaMovelRows.length;
+ el('kMovelCoverage').textContent=metaMovelRows.length?('Planilha 10/12/2026 · '+metaMovelRows.length+' polos com meta'+(polosSemMeta?' · '+polosSemMeta+' sem meta':'')):'Sem meta móvel na planilha para este recorte';
  // Ritmo necessário para concluir a Meta Edital de matrículas.
  // O realizado é acumulado desde o início do edital (DATA.polo), sem depender do período selecionado no filtro.
  const matriculasCiclo=rows.reduce((s,r)=>s+Number(r.Matrículas||0),0);
