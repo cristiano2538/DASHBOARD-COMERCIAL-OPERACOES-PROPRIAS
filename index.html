@@ -164,7 +164,7 @@ main{width:100%;max-width:1500px;margin:0 auto}
 @media(max-width:760px){#yoyPanel .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 <style>
-.cards{grid-template-columns:repeat(9,minmax(0,1fr))}.daily-target-card{border-top:3px solid var(--yellow)}.daily-target-note{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.35}.mobile-meta-card{border-top:3px solid var(--yellow);text-align:center;display:flex;flex-direction:column;align-items:center}.mobile-meta-card .klabel{width:100%;text-align:left}.mobile-meta-card .kvalue{font-size:27px;margin-top:8px}.mobile-meta-caption{font-size:11px;color:var(--muted);line-height:1.2}.mobile-meta-percent{font-size:22px;font-weight:800;color:#c62828;margin-top:12px;line-height:1.2}.mobile-meta-gap{font-size:23px;font-weight:800;color:#c62828;margin-top:13px;line-height:1.2}.mobile-meta-foot{font-size:9.5px;color:var(--muted);margin-top:12px;line-height:1.3}
+.cards{grid-template-columns:repeat(9,minmax(0,1fr))}.daily-target-card{border-top:3px solid var(--yellow)}.daily-target-note{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.35}
 .kvalue.below-yoy{color:#c62828!important}.yoy-delta{margin-top:7px;font-size:11px;font-weight:750;line-height:1.35;color:#147d48}.yoy-delta.negative{color:#c62828}.yoy-delta.neutral{color:#69717d}
 .yoy-summary-card{border-top:3px solid #f2c400}
 @media(max-width:1200px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -415,7 +415,7 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
 <div class="card"><div class="klabel">Inscritos</div><div class="kvalue" id="kIns">—</div><div class="goal-meta" id="kInsGoal">Meta: — · Atingimento: — · GAP: —</div><div class="yoy-delta" id="kInsYOYDiff" style="display:none"></div></div>
 <div class="card"><div class="klabel">Matrículas</div><div class="kvalue" id="kMat">—</div><div class="goal-meta" id="kMatGoal">Meta: — · Atingimento: — · GAP: —</div><div class="yoy-delta" id="kMatYOYDiff" style="display:none"></div></div>
 <div class="card daily-target-card"><div class="klabel">Matrículas necessárias/dia</div><div class="kvalue" id="kMatDailyTarget">—</div><div class="daily-target-note" id="kMatDailyRemaining">Calculando saldo do edital...</div><div class="daily-target-note" id="kMatDailyDays">Dias úteis restantes até 31/05/2027</div></div>
-<div class="card mobile-meta-card"><div class="klabel">Meta móvel 2027/1</div><div class="kvalue" id="kMovelMeta">—</div><div class="mobile-meta-caption">Meta</div><div class="mobile-meta-percent" id="kMovelPct">—</div><div class="mobile-meta-caption">% da meta</div><div class="mobile-meta-gap" id="kMovelGap">—</div><div class="mobile-meta-caption" id="kMovelGapLabel">—</div><div class="mobile-meta-foot" id="kMovelCoverage">Planilha atualizada em 10/12/2026</div></div>
+<div class="card"><div class="klabel">Meta móvel 2027/1</div><div class="kvalue" id="kMovelActual">—</div><div class="goal-meta" id="kMovelGoal">Meta: — · Atingimento: — · GAP: —</div><div class="yoy-delta neutral" id="kMovelCoverage" style="display:none"></div></div>
 <div class="card"><div class="klabel">Pagamentos</div><div class="kvalue" id="kPag">—</div><div class="goal-meta" id="kPagGoal">Meta: — · Atingimento: — · GAP: —</div></div>
 <div class="card"><div class="klabel">Conversão Inscritos → Matrículas</div><div class="kvalue" id="kConv1">—</div><div class="ksub">Matrículas ÷ inscritos</div></div>
 <div class="card"><div class="klabel">Conversão Matrículas → Pagamentos</div><div class="kvalue" id="kConv2">—</div><div class="ksub">Pagamentos ÷ matrículas</div></div>
@@ -722,7 +722,7 @@ document.addEventListener('DOMContentLoaded',function(){
 </main>
 <script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
 <script src="./dashboard-refresh-updates.js?v=20261210b"></script>
-<script src="./dashboard-meta-movel.js?v=20261210"></script>
+<script src="./dashboard-meta-movel.js?v=20261210b"></script>
 <script src="./dashboard-refresh-daily-1.js?v=20261210b"></script>
 <script src="./dashboard-refresh-daily-2.js?v=20261210b"></script>
 <script src="./dashboard-refresh-daily-3.js?v=20261210b"></script>
@@ -812,15 +812,11 @@ function render(){
  const realizadoMovel=metaMovelRows.reduce((s,p)=>s+Number(p.Matrículas||0),0);
  const gapMovel=realizadoMovel-metaMovelTotal;
  const atingimentoMovel=metaMovelTotal?realizadoMovel/metaMovelTotal*100:0;
- const mobilePercentEl=el('kMovelPct'),mobileGapEl=el('kMovelGap');
- el('kMovelMeta').textContent=metaMovelRows.length?fmt(metaMovelTotal):'—';
- mobilePercentEl.textContent=metaMovelRows.length?atingimentoMovel.toFixed(2).replace('.',',')+'%':'—';
- mobileGapEl.textContent=metaMovelRows.length?(gapMovel<0?'-':gapMovel>0?'+':'')+fmt(Math.abs(gapMovel)):'—';
- mobilePercentEl.style.color=gapMovel<0?'#c62828':gapMovel>0?'#16803c':'#20242b';
- mobileGapEl.style.color=gapMovel<0?'#c62828':gapMovel>0?'#16803c':'#20242b';
- el('kMovelGapLabel').textContent=metaMovelRows.length?(gapMovel<0?'Abaixo da meta':gapMovel>0?'Acima da meta':'Meta atingida'):'Meta não cadastrada neste recorte';
+ el('kMovelActual').textContent=metaMovelRows.length?fmt(realizadoMovel):'—';
  const polosSemMeta=rows.length-metaMovelRows.length;
- el('kMovelCoverage').textContent=metaMovelRows.length?('Planilha 10/12/2026 · '+metaMovelRows.length+' polos com meta'+(polosSemMeta?' · '+polosSemMeta+' sem meta':'')):'Sem meta móvel na planilha para este recorte';
+ const coberturaMovel=el('kMovelCoverage');
+ coberturaMovel.textContent=metaMovelRows.length?('Planilha 10/12/2026 · '+metaMovelRows.length+' polos com meta'+(polosSemMeta?' · '+polosSemMeta+' sem meta':'')):'Meta móvel não cadastrada neste recorte';
+ coberturaMovel.style.display='block';
  // Ritmo necessário para concluir a Meta Edital de matrículas.
  // O realizado é acumulado desde o início do edital (DATA.polo), sem depender do período selecionado no filtro.
  const matriculasCiclo=rows.reduce((s,r)=>s+Number(r.Matrículas||0),0);
@@ -837,25 +833,30 @@ function render(){
  el('kMatDailyTarget').textContent=metaMat<=0?'—':diasUteisRestantes>0?fmt(quotaDiaria):matriculasRestantes===0?'0':'—';
  el('kMatDailyRemaining').textContent=metaMat<=0?'Meta de matrículas não cadastrada':matriculasRestantes>0?fmt(matriculasRestantes)+' matrículas restantes':'Meta de matrículas atingida';
  el('kMatDailyDays').textContent=diasUteisRestantes>0?fmt(diasUteisRestantes)+' dias úteis até 31/05/2027 (seg. a sex.)':'Prazo encerrado em 31/05/2027';
- const setGoalLine=(id,real,target)=>{
+ const setGoalLine=(id,real,target,goalLabel='Meta Edital (ciclo)',gapLabel='GAP vs. edital',attainmentLabel='atingimento do edital')=>{
   const gap=real-target;
   const attainment=target?real/target*100:0;
   const progress=Math.max(0,Math.min(100,attainment));
   el(id).innerHTML=
    '<div class="goal-separator-top"></div>'+
    '<div class="goal-details">'+
-    '<div class="goal-line"><span>Meta Edital (ciclo)</span><strong>'+fmt(target)+'</strong></div>'+
-    '<div class="goal-line"><span>GAP vs. edital</span><strong>'+gapFmt(gap)+'</strong></div>'+
+    '<div class="goal-line"><span>'+goalLabel+'</span><strong>'+fmt(target)+'</strong></div>'+
+    '<div class="goal-line"><span>'+gapLabel+'</span><strong>'+gapFmt(gap)+'</strong></div>'+
    '</div>'+
    '<div class="goal-progress-track" role="img" aria-label="Atingimento '+pct(attainment)+' da Meta Edital">'+
     '<div class="goal-progress-fill" style="width:'+progress.toFixed(2)+'%"></div>'+
    '</div>'+
-   '<div class="goal-attainment">'+pct(attainment)+' atingimento do edital</div>'+
+   '<div class="goal-attainment">'+pct(attainment)+' '+attainmentLabel+'</div>'+
    '<div class="goal-separator-bottom"></div>';
  };
  setGoalLine('kInsGoal',ins,metaIns);
  setGoalLine('kMatGoal',mat,metaMat);
  setGoalLine('kPagGoal',pag,metaPag);
+ if(metaMovelRows.length){
+  setGoalLine('kMovelGoal',realizadoMovel,metaMovelTotal,'Meta móvel','GAP vs. meta móvel','atingimento da meta');
+ }else{
+  el('kMovelGoal').innerHTML='<div class="goal-separator-top"></div><div class="goal-attainment">Meta móvel não cadastrada neste recorte</div>';
+ }
  // YOY acompanha o mesmo intervalo selecionado no topo.
  const selectedOp=el('op').value,selectedPeriod=getSelectedPeriod();
  const yoyRows=YOY_DATA.filter(r=>(selectedOp==='Todas'||r['Operação']===selectedOp)&&r.DataAtual>=selectedPeriod.start&&r.DataAtual<=selectedPeriod.end);
