@@ -812,7 +812,7 @@ function render(){
  const realizadoMovel=metaMovelRows.reduce((s,p)=>s+Number(p.Matrículas||0),0);
  const gapMovel=realizadoMovel-metaMovelTotal;
  const atingimentoMovel=metaMovelTotal?realizadoMovel/metaMovelTotal*100:0;
- el('kMovelActual').textContent=metaMovelRows.length?fmt(realizadoMovel):'—';
+ el('kMovelActual').textContent=metaMovelRows.length?fmt(metaMovelTotal):'—';
  const polosSemMeta=rows.length-metaMovelRows.length;
  const coberturaMovel=el('kMovelCoverage');
  coberturaMovel.textContent=metaMovelRows.length?('Planilha 10/12/2026 · '+metaMovelRows.length+' polos com meta'+(polosSemMeta?' · '+polosSemMeta+' sem meta':'')):'Meta móvel não cadastrada neste recorte';
@@ -853,7 +853,7 @@ function render(){
  setGoalLine('kMatGoal',mat,metaMat);
  setGoalLine('kPagGoal',pag,metaPag);
  if(metaMovelRows.length){
-  setGoalLine('kMovelGoal',realizadoMovel,metaMovelTotal,'Meta móvel','GAP vs. meta móvel','atingimento da meta');
+  setGoalLine('kMovelGoal',realizadoMovel,metaMovelTotal,'Realizado','GAP vs. meta móvel','atingimento da meta');
   el('kMovelGoal').classList.toggle('mobile-meta-below',gapMovel<0);
   el('kMovelGoal').classList.toggle('mobile-meta-met',gapMovel>=0);
  }else{
