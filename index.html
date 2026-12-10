@@ -86,7 +86,7 @@ main{width:100%;max-width:1500px;margin:0 auto}
 .goal-details .goal-line strong{white-space:nowrap}
 .goal-progress-track{width:100%;height:10px;background:#e8eaee;border-radius:999px;overflow:hidden;margin:0 0 10px}
 .goal-progress-fill{height:100%;width:0;background:#f2c400;border-radius:999px;transition:width .35s ease}
-.goal-attainment{font-size:12px;line-height:1.2;font-weight:500;color:#53657e;margin:0}
+.goal-attainment{font-size:12px;line-height:1.2;font-weight:500;color:#53657e;margin:0}.mobile-meta-below .goal-attainment,.mobile-meta-below .goal-details .goal-line:last-child strong{color:#c62828!important;font-weight:800}.mobile-meta-met .goal-attainment,.mobile-meta-met .goal-details .goal-line:last-child strong{color:#16803c!important;font-weight:800}
 .goal-meta+.yoy-delta{margin-top:0}
 @media(max-width:520px){.goal-attainment{font-size:10px}.goal-details .goal-line span,.goal-details .goal-line strong{font-size:10px}}.tablewrap table{min-width:1450px}.tablewrap td.meta-cell{color:#66717f;background:#fafbfc}.tablewrap td.goal-achievement{font-weight:800}.tablewrap td.goal-met{color:#16803c;background:#effaf3}.tablewrap td.goal-miss{color:#c62828;background:#fff3f2}.tablewrap td.gap-positive{color:#16803c;font-weight:800}.tablewrap td.gap-negative{color:#c62828;font-weight:800}
 @media(max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
@@ -854,8 +854,11 @@ function render(){
  setGoalLine('kPagGoal',pag,metaPag);
  if(metaMovelRows.length){
   setGoalLine('kMovelGoal',realizadoMovel,metaMovelTotal,'Meta móvel','GAP vs. meta móvel','atingimento da meta');
+  el('kMovelGoal').classList.toggle('mobile-meta-below',gapMovel<0);
+  el('kMovelGoal').classList.toggle('mobile-meta-met',gapMovel>=0);
  }else{
   el('kMovelGoal').innerHTML='<div class="goal-separator-top"></div><div class="goal-attainment">Meta móvel não cadastrada neste recorte</div>';
+  el('kMovelGoal').classList.remove('mobile-meta-below','mobile-meta-met');
  }
  // YOY acompanha o mesmo intervalo selecionado no topo.
  const selectedOp=el('op').value,selectedPeriod=getSelectedPeriod();
