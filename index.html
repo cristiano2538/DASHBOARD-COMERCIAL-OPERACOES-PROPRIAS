@@ -164,7 +164,7 @@ main{width:100%;max-width:1500px;margin:0 auto}
 @media(max-width:760px){#yoyPanel .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 <style>
-.cards{grid-template-columns:repeat(7,minmax(0,1fr))}
+.cards{grid-template-columns:repeat(8,minmax(0,1fr))}.daily-target-card{border-top:3px solid var(--yellow)}.daily-target-note{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.35}
 .kvalue.below-yoy{color:#c62828!important}.yoy-delta{margin-top:7px;font-size:11px;font-weight:750;line-height:1.35;color:#147d48}.yoy-delta.negative{color:#c62828}.yoy-delta.neutral{color:#69717d}
 .yoy-summary-card{border-top:3px solid #f2c400}
 @media(max-width:1200px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -414,6 +414,7 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
 <section class="cards">
 <div class="card"><div class="klabel">Inscritos</div><div class="kvalue" id="kIns">—</div><div class="goal-meta" id="kInsGoal">Meta: — · Atingimento: — · GAP: —</div><div class="yoy-delta" id="kInsYOYDiff" style="display:none"></div></div>
 <div class="card"><div class="klabel">Matrículas</div><div class="kvalue" id="kMat">—</div><div class="goal-meta" id="kMatGoal">Meta: — · Atingimento: — · GAP: —</div><div class="yoy-delta" id="kMatYOYDiff" style="display:none"></div></div>
+<div class="card daily-target-card"><div class="klabel">Matrículas necessárias/dia</div><div class="kvalue" id="kMatDailyTarget">—</div><div class="daily-target-note" id="kMatDailyRemaining">Calculando saldo do edital...</div><div class="daily-target-note" id="kMatDailyDays">Dias úteis restantes até 31/05/2027</div></div>
 <div class="card"><div class="klabel">Pagamentos</div><div class="kvalue" id="kPag">—</div><div class="goal-meta" id="kPagGoal">Meta: — · Atingimento: — · GAP: —</div></div>
 <div class="card"><div class="klabel">Conversão Inscritos → Matrículas</div><div class="kvalue" id="kConv1">—</div><div class="ksub">Matrículas ÷ inscritos</div></div>
 <div class="card"><div class="klabel">Conversão Matrículas → Pagamentos</div><div class="kvalue" id="kConv2">—</div><div class="ksub">Pagamentos ÷ matrículas</div></div>
@@ -801,6 +802,22 @@ function render(){
  const metaIns=rows.reduce((s,r)=>s+Number(r.MetaInscritos||0),0);
  const metaMat=rows.reduce((s,r)=>s+Number(r.MetaMatriculas||0),0);
  const metaPag=rows.reduce((s,r)=>s+Number(r.MetaPagamentos||0),0);
+ // Ritmo necessário para concluir a Meta Edital de matrículas.
+ // O realizado é acumulado desde o início do edital (DATA.polo), sem depender do período selecionado no filtro.
+ const matriculasCiclo=rows.reduce((s,r)=>s+Number(r.Matrículas||0),0);
+ const matriculasRestantes=Math.max(0,metaMat-matriculasCiclo);
+ const hojeLocal=new Date();hojeLocal.setHours(0,0,0,0);
+ const proximoDia=new Date(hojeLocal);proximoDia.setDate(proximoDia.getDate()+1);
+ const fimEdital=new Date(2027,4,31);fimEdital.setHours(0,0,0,0);
+ let diasUteisRestantes=0;
+ for(let dia=new Date(proximoDia);dia<=fimEdital;dia.setDate(dia.getDate()+1)){
+  const semana=dia.getDay();
+  if(semana!==0&&semana!==6)diasUteisRestantes++;
+ }
+ const quotaDiaria=metaMat>0&&diasUteisRestantes>0?Math.ceil(matriculasRestantes/diasUteisRestantes):0;
+ el('kMatDailyTarget').textContent=metaMat<=0?'—':diasUteisRestantes>0?fmt(quotaDiaria):matriculasRestantes===0?'0':'—';
+ el('kMatDailyRemaining').textContent=metaMat<=0?'Meta de matrículas não cadastrada':matriculasRestantes>0?fmt(matriculasRestantes)+' matrículas restantes':'Meta de matrículas atingida';
+ el('kMatDailyDays').textContent=diasUteisRestantes>0?fmt(diasUteisRestantes)+' dias úteis até 31/05/2027 (seg. a sex.)':'Prazo encerrado em 31/05/2027';
  const setGoalLine=(id,real,target)=>{
   const gap=real-target;
   const attainment=target?real/target*100:0;
