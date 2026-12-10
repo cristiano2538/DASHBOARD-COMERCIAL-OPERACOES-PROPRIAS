@@ -812,12 +812,12 @@ function render(){
  let diasUteisRestantes=0;
  for(let dia=new Date(proximoDia);dia<=fimEdital;dia.setDate(dia.getDate()+1)){
   const semana=dia.getDay();
-  if(semana!==0)diasUteisRestantes++;
+  if(semana!==0&&semana!==6)diasUteisRestantes++;
  }
  const quotaDiaria=metaMat>0&&diasUteisRestantes>0?Math.ceil(matriculasRestantes/diasUteisRestantes):0;
  el('kMatDailyTarget').textContent=metaMat<=0?'—':diasUteisRestantes>0?fmt(quotaDiaria):matriculasRestantes===0?'0':'—';
  el('kMatDailyRemaining').textContent=metaMat<=0?'Meta de matrículas não cadastrada':matriculasRestantes>0?fmt(matriculasRestantes)+' matrículas restantes':'Meta de matrículas atingida';
- el('kMatDailyDays').textContent=diasUteisRestantes>0?fmt(diasUteisRestantes)+' dias de produção até 31/05/2027 (seg. a sáb.)':'Prazo encerrado em 31/05/2027';
+ el('kMatDailyDays').textContent=diasUteisRestantes>0?fmt(diasUteisRestantes)+' dias úteis até 31/05/2027 (seg. a sex.)':'Prazo encerrado em 31/05/2027';
  const setGoalLine=(id,real,target)=>{
   const gap=real-target;
   const attainment=target?real/target*100:0;
