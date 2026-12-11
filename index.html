@@ -361,6 +361,12 @@ body.dark-theme .black-entry-strip{background:#171b21;border:1px solid #3b414a}
 .executive-badge.near{background:#fff8d9;color:#9a7b00}
 .executive-badge.good{background:#e8f3e9;color:#236b35}
 .executive-badge-neutral{background:#f2f3f5;color:#69717d}
+.executive-card.executive-below .executive-value-row .kvalue,.executive-card.executive-below .executive-pct{color:#c62828}
+.executive-card.executive-below .executive-meter-fill{background:#c62828}
+.executive-card.executive-near .executive-value-row .kvalue,.executive-card.executive-near .executive-pct{color:#ae8d08}
+.executive-card.executive-near .executive-meter-fill{background:#ae8d08}
+.executive-card.executive-good .executive-value-row .kvalue,.executive-card.executive-good .executive-pct{color:#16733a}
+.executive-card.executive-good .executive-meter-fill{background:#16733a}
 .executive-value-row{display:flex;justify-content:center;align-items:baseline;gap:8px;margin:12px 0 0;min-height:42px}
 .executive-value-row .kvalue{font-size:29px;line-height:1.15;font-weight:820;letter-spacing:-.65px;margin:0;color:#c62828;font-variant-numeric:tabular-nums}
 .executive-card.executive-conversion .executive-value-row .kvalue{color:#ae8d08}
@@ -1811,10 +1817,12 @@ pdf.save('Diagnostico_Comercial_'+p.Polo.replace(/[^a-z0-9]+/gi,'_')+'.pdf');
  const formatPct=n=>n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";
  const status=(badge,pct)=>{
   const el=$(badge);if(!el)return;
+  const card=el.closest(".executive-card");
   el.classList.remove("near","good");
-  if(pct>=100){el.textContent="Meta atingida";el.classList.add("good");}
-  else if(pct>=90){el.textContent="Quase lá";el.classList.add("near");}
-  else el.textContent="Abaixo do esperado";
+  card?.classList.remove("executive-below","executive-near","executive-good");
+  if(pct>=100){el.textContent="Meta atingida";el.classList.add("good");card?.classList.add("executive-good");}
+  else if(pct>=90){el.textContent="Quase lá";el.classList.add("near");card?.classList.add("executive-near");}
+  else{el.textContent="Abaixo do esperado";card?.classList.add("executive-below");}
  };
  const updateGoal=(goalId,pctId,badgeId,barId)=>{
   const pct=readPct(goalId);
